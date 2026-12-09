@@ -10,8 +10,10 @@ Mobile-first global public-data situational awareness dashboard.
   - **USGS earthquakes:** global events from the past 24 hours.
   - **NASA EONET:** curated open natural events, including fires, storms, floods, volcanoes, landslides, and more.
   - **NOAA weather alerts:** active alerts for the United States and supported territories.
+  - **GDELT global news:** recent worldwide media coverage, with publisher, source country, timestamp, and original article link. News is not independently verified and is not geolocated to an exact incident point.
+  - **Submarine cables:** public global cable route geometries from an ArcGIS feature service sourced from Greg's Cable Map (GPL). Routes are reference geography, not live cable health/status.
 - Unified event feed with type filters and recency/severity sorting.
-- Per-source status, automatic five-minute refresh, and graceful handling when one source is unavailable.
+- Per-source status for five feeds, automatic five-minute refresh, cached cable geometry, and graceful handling when one source is unavailable.
 
 ## Public site
 
@@ -22,9 +24,11 @@ https://zhangbeier457-cmd.github.io/atlas-global/
 - USGS: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson
 - NASA EONET v3: https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=200
 - NOAA: https://api.weather.gov/alerts/active?status=actual
+- GDELT DOC 2.0: https://api.gdeltproject.org/api/v2/doc/doc
+- Submarine cable geometries: https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1
 - Basemap: CARTO; map data © OpenStreetMap contributors.
 
-NOAA alerts are US-focused. NASA EONET is a curated catalog, not a complete real-time sensor network. The dashboard is informational and is not an emergency alert service. It does not yet include a verified global military/conflict feed.
+NOAA alerts are US-focused. NASA EONET is a curated catalog, not a complete real-time sensor network. The dashboard is informational and is not an emergency alert service. GDELT results represent media coverage, not verified incidents. Cable geometry is not live operational status. It does not yet include a verified global military/conflict feed, aircraft tracking, maritime AIS, public CCTV streams, or live satellite video.
 
 ## Development checks
 
@@ -38,11 +42,11 @@ GitHub Actions runs the validator before deployment and performs a public URL sm
 
 ## Roadmap
 
-1. Verify source freshness and improve event-quality metadata.
-2. Add attributed global news and corroborated conflict reporting.
-3. Add timeline, historical filters, and event deduplication.
-4. Add backend caching, uptime checks, and API health monitoring.
-5. Expand the mobile companion with explicit Android permissions.
+1. Add a backend cache/proxy for feeds that block browser CORS, including aircraft and maritime data.
+2. Add daily NASA GIBS imagery and a correctly labelled day/night terminator.
+3. Add licensed public camera streams and broadcast sources with stream-health checks.
+4. Add event corroboration, timeline, historical filters, and source-quality metadata.
+5. Add backend uptime checks and API health monitoring.
 
 
 ## 3D Earth globe
