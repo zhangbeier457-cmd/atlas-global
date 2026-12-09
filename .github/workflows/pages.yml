@@ -103,7 +103,7 @@ jobs:
           grep -q '"articles"' "$gdelt_file"
           echo "PASS: GDELT global news endpoint"
 
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 --max-time 45 \
+          curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 20 \
             "https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1/query?where=1%3D1&outFields=Name,Capacity_G,URL1,NotLive,InService&returnGeometry=true&outSR=4326&resultRecordCount=5&f=geojson" \
             --output "$cables_file"
           grep -q '"features"' "$cables_file"
