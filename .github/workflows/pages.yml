@@ -97,14 +97,18 @@ jobs:
           echo "PASS: NOAA active alerts endpoint"
           gdelt_file="$(mktemp)"
           cables_file="$(mktemp)"
+          sg_file="$(mktemp)"
           cctv_file="$(mktemp)"
-          trap 'rm -f "$usgs_file" "$nasa_file" "$noaa_file" "$gdelt_file" "$cables_file" "$cctv_file"' EXIT
+          trap 'rm -f "$usgs_file" "$nasa_file" "$noaa_file" "$gdelt_file" "$cables_file" "$cctv_file" "$sg_file"' EXIT
 
-          curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 20 \
+          if curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 20 \
             "https://api.gdeltproject.org/api/v2/doc/doc?query=(earthquake%20OR%20flood%20OR%20wildfire)&mode=ArtList&format=json&maxrecords=5&timespan=24h&sort=DateDesc" \
-            --max-time 45 --output "$gdelt_file"
-          grep -q '"articles"' "$gdelt_file"
-          echo "PASS: GDELT global news endpoint"
+            --max-time 45 --output "$gdelt_file"; then
+            grep -q '"articles"' "$gdelt_file"
+            echo "PASS: GDELT global news endpoint"
+          else
+            echo "::warning:: GDELT is temporarily rate-limited or unavailable; the dashboard handles this source independently."
+          fi
 
           curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 20 \
             "https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1/query?where=1%3D1&outFields=Name,Capacity_G,URL1,NotLive,InService&returnGeometry=true&outSR=4326&resultRecordCount=5&f=geojson" \
@@ -117,6 +121,12 @@ jobs:
             --output "$cctv_file"
           grep -q '"features"' "$cctv_file"
           echo "PASS: MassDOT public CCTV camera inventory endpoint"
+
+          curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 25 \
+            "https://api.data.gov.sg/v1/transport/traffic-images" \
+            --output "$sg_file"
+          grep -q '"cameras"' "$sg_file"
+          echo "PASS: Singapore LTA public traffic snapshot API"
 
       - name: Explain deployment failure
         if: failure()
