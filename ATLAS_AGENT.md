@@ -18,7 +18,8 @@ The public dashboard currently includes:
 - GDELT DOC 2.0 global news coverage in the event feed; article links are original publisher links and coverage is not treated as independent verification.
 - Public submarine cable route geometries rendered as globe paths; these are reference routes, not live operational/health telemetry.
 - NASA GIBS daily MODIS Terra corrected true-colour imagery, requested from the newest available date in a five-day fallback window; imagery is not live video.
-- A solar-position-based day/night terminator calculated from current UTC time and drawn as a globe path.
+- An on-demand MassDOT public CCTV asset-inventory layer, with camera location markers, device/status metadata, and official access links. This is not a live video feed; MassDOT image access requires TrafficLand authorization, and NYC DOT camera-feed data requires a data-sharing agreement.
+  - A solar-position-based day/night terminator calculated from current UTC time and drawn as a globe path.
 - Independent visibility switches for each map layer.
 - A unified event feed with type filtering and recency/severity sorting.
 - Full-world fit, default-view reset, fullscreen map, responsive resize handling, and mobile-first layout.
