@@ -20,17 +20,42 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate site before deployment
+        run: node scripts/validate-site.mjs
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Explain deployment failure
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "## Atlas Global deployment did not complete"
+            echo ""
+            echo "The site was validated before deployment. Inspect the failed step above."
+            echo "If Configure Pages reports that the Pages site is missing or cannot be created,"
+            echo "the repository's Pages service must be enabled by an account with the required permission."
+            echo "This workflow cannot bypass GitHub account or repository security permissions."
+          } >> "$GITHUB_STEP_SUMMARY"
