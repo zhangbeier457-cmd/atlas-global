@@ -128,7 +128,7 @@ const globe=Globe()(document.getElementById('map'))
  .pointAltitude(d=>d.type==='quake'?0.025:0.018)
  .pointRadius(d=>d.type==='quake'?Math.max(0.12,Math.min(0.42,(d.value||1)*0.055)):d.type==='camera'?0.24:0.2)
  .pointColor(d=>COLORS[d.type]||'#55d9e8').pointResolution(12)
- .pointLabel(d=>'<div style="padding:6px 8px;color:#e7f2fc;background:#0b1b2b;border:1px solid #315064;border-radius:6px;font:12px sans-serif"><b>'+esc(d.title)+'</b><br>'+(d.type==='camera'?'(d.image?'Singapore traffic snapshot · ':'MassDOT camera inventory · ')+esc(d.place||''):esc(sourceName(d))+' · '+esc(d.timeLabel))+'</div>')
+ .pointLabel(d=>'<div style="padding:6px 8px;color:#e7f2fc;background:#0b1b2b;border:1px solid #315064;border-radius:6px;font:12px sans-serif"><b>'+esc(d.title)+'</b><br>'+(d.type==='camera'?(d.image?'Singapore traffic snapshot · ':'MassDOT camera inventory · ')+esc(d.place||''):esc(sourceName(d))+' · '+esc(d.timeLabel))+'</div>')
  .onPointClick(d=>d.type==='camera'?openCameraDetail(d):openEventDetail(d));
 const controls=globe.controls();controls.enableDamping=true;controls.dampingFactor=0.08;controls.autoRotate=false;
 let toastTimer;
