@@ -15,9 +15,9 @@ The deterministic validator `scripts/validate-site.mjs` checks:
 - No insecure plain-HTTP URL is introduced.
 - Every inline JavaScript block passes Node.js syntax checking.
 
-## Phase 2: deployment safeguards (partially implemented)
+## Phase 2: deployment safeguards (implemented baseline)
 
-The Pages workflow validates the site before attempting deployment and writes a diagnostic summary if deployment fails.
+The Pages workflow validates the site before attempting deployment and writes a diagnostic summary if deployment fails. A separate smoke-test workflow checks the published URL, page title, map container, and USGS feed after a successful deployment.
 
 Known deployment blocker:
 - The last inspected Pages run failed during Configure Pages.
@@ -26,8 +26,7 @@ Known deployment blocker:
 - A successful validation run does not mean the public website is deployed.
 
 Next work:
-- Re-check the Pages workflow after every deployment-related change.
-- Verify the published URL with an HTTP smoke test after a successful deployment.
+- Add uptime and feed-health monitoring after the public endpoint is available.
 - Add uptime and feed-health monitoring after the public endpoint is available.
 - Add controlled remediation only after the diagnosis and permissions model are tested.
 
