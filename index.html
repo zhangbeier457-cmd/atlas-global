@@ -161,7 +161,7 @@ function resizeGlobe(){const e=$('map');globe.width(e.clientWidth).height(e.clie
 if(window.ResizeObserver)new ResizeObserver(resizeGlobe).observe($('mapCard'));
 $('langSelect').addEventListener('change',e=>{try{localStorage.setItem('atlas-language',e.target.value)}catch{}applyLanguage(e.target.value)});
 let preferred='zh';try{preferred=localStorage.getItem('atlas-language')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':(navigator.language||'').slice(0,2))}catch{}applyLanguage(LANGS[preferred]?preferred:'en');
-function tick(){$('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour12:false,timeZone:'UTC'})+' UTC'}tick();setInterval(tick,1000);resizeGlobe();loadAll();setInterval(loadAll,300000);
+function tick(){$('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour12:false,timeZone:'UTC'})+' UTC'}tick();setInterval(tick,1000);resizeGlobe();loadAll();setInterval(()=>{loadAll();if(enabled.daynight)renderGlobe()},300000);
 
 </script>
 </body></html>
