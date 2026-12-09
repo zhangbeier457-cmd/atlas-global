@@ -14,9 +14,9 @@ const required = [
 
 let failed = false;
 for (const file of required) {
-  if (existsSync(file)) console.log(`PASS required file: ${file}`);
+  if (existsSync(file)) console.log("PASS required file: " + file);
   else {
-    console.error(`FAIL missing required file: ${file}`);
+    console.error("FAIL missing required file: " + file);
     failed = true;
   }
 }
@@ -24,39 +24,47 @@ for (const file of required) {
 if (existsSync("index.html")) {
   const html = readFileSync("index.html", "utf8");
   const checks = [
-    ["HTML document declaration", /<!doctype html>/i],
-    ["mobile viewport", /name="viewport"/i],
-    ["map container", /id="map"/],
-    ["Leaflet map initialization", /L\\.map\\(['"]map['"]/],
-    ["USGS earthquake feed", /earthquake\\.usgs\\.gov\\/earthquakes\\/feed/],
-    ["NASA EONET natural events feed", /eonet\\.gsfc\\.nasa\\.gov\\/api\\/v3\\/events/],
-    ["NOAA weather alerts feed", /api\\.weather\\.gov\\/alerts\\/active/],
-    ["five-minute automatic refresh", /setInterval\\(loadAll,\\s*300000\\)/],
-    ["interactive layer controls", /data-layer="nasa"/],
-    ["world map fit control", /id="fitBtn"/],
-    ["map fullscreen control", /id="fullBtn"/],
-    ["responsive map resize handling", /invalidateSize/],
-    ["safe rendering of public data", /const esc\\s*=/],
-    ["network error handling", /catch\\(error\\)/],
-    ["data coverage disclaimer", /暂无军事或冲突实时核验数据/]
+    ["HTML document declaration", html.toLowerCase().includes("<!doctype html>")],
+    ["mobile viewport", html.includes('name="viewport"')],
+    ["map container", html.includes('id="map"')],
+    ["Leaflet map initialization", html.includes("L.map('map'")],
+    ["USGS earthquake feed", html.includes("earthquake.usgs.gov/earthquakes/feed")],
+    ["NASA EONET natural events feed", html.includes("eonet.gsfc.nasa.gov/api/v3/events")],
+    ["NOAA weather alerts feed", html.includes("api.weather.gov/alerts/active")],
+    ["five-minute automatic refresh", html.includes("setInterval(loadAll,300000)")],
+    ["interactive layer controls", html.includes('data-layer="nasa"')],
+    ["world map fit control", html.includes('id="fitBtn"')],
+    ["map fullscreen control", html.includes('id="fullBtn"')],
+    ["responsive map resize handling", html.includes("invalidateSize")],
+    ["safe rendering of public data", html.includes("const esc=")],
+    ["network error handling", html.includes("catch(error)")],
+    ["data coverage disclaimer", html.includes("暂无军事或冲突实时核验数据")]
   ];
 
-  for (const [label, pattern] of checks) {
-    if (pattern.test(html)) console.log(`PASS ${label}`);
+  for (const [label, passed] of checks) {
+    if (passed) console.log("PASS " + label);
     else {
-      console.error(`FAIL ${label}`);
+      console.error("FAIL " + label);
       failed = true;
     }
   }
 
-  if (/http:\\/\\//i.test(html)) {
+  if (html.includes("http://")) {
     console.error("FAIL insecure HTTP URL found; use HTTPS");
     failed = true;
   } else console.log("PASS all page URLs use HTTPS");
 
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
-    .map(match => match[1].trim())
-    .filter(Boolean);
+  const scripts = [];
+  let remainder = html;
+  while (remainder.includes("<script")) {
+    const start = remainder.indexOf("<script");
+    const openEnd = remainder.indexOf(">", start);
+    const closeStart = remainder.indexOf("</script>", openEnd);
+    if (openEnd < 0 || closeStart < 0) break;
+    const source = remainder.slice(openEnd + 1, closeStart).trim();
+    if (source) scripts.push(source);
+    remainder = remainder.slice(closeStart + 9);
+  }
 
   if (scripts.length === 0) {
     console.error("FAIL no inline JavaScript found");
@@ -65,12 +73,12 @@ if (existsSync("index.html")) {
     const dir = mkdtempSync(join(tmpdir(), "atlas-agent-"));
     try {
       scripts.forEach((source, index) => {
-        const file = join(dir, `inline-${index + 1}.js`);
+        const file = join(dir, "inline-" + (index + 1) + ".js");
         writeFileSync(file, source, "utf8");
         const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
-        if (result.status === 0) console.log(`PASS inline JavaScript syntax #${index + 1}`);
+        if (result.status === 0) console.log("PASS inline JavaScript syntax #" + (index + 1));
         else {
-          console.error(`FAIL inline JavaScript syntax #${index + 1}`);
+          console.error("FAIL inline JavaScript syntax #" + (index + 1));
           console.error(result.stderr || result.stdout);
           failed = true;
         }
