@@ -13,8 +13,8 @@ Mobile-first global public-data situational awareness dashboard.
   - **GDELT global news:** recent worldwide media coverage, with publisher, source country, timestamp, and original article link. News is not independently verified and is not geolocated to an exact incident point.
   - **Submarine cables:** public global cable route geometries from an ArcGIS feature service sourced from Greg's Cable Map (GPL). Routes are reference geography, not live cable health/status.
   - **NASA GIBS satellite imagery:** daily MODIS Terra corrected true-colour global imagery. The viewer requests the newest available image from the previous five days; this is satellite imagery, not live video, and is typically delayed by about a day.
-  - **Live-updating public traffic-camera snapshots:** Singapore LTA / data.gov.sg API returns camera coordinates, image URLs, and capture timestamps. The official source refreshes about every 20 seconds; Atlas refreshes the feed every 60 seconds while the CCTV layer is enabled. These are still images, not continuous video. Singapore's Open Data Licence permits personal and commercial reuse with source attribution.
-  - **Public CCTV inventory:** an on-demand Massachusetts traffic-camera location layer from the public MassDOT ArcGIS CCTV asset service. Clicking a marker shows device/asset metadata and official access links. This is an inventory map, not an integrated image/video feed; MassDOT says live JPEG imagery is provided to authorized developers through TrafficLand at one frame per 120 seconds. NYC DOT's public viewer is linked externally; its developer feed requires a data-sharing agreement.
+  - **Public camera image feeds:** Singapore LTA (about 20-second source refresh), Finland Fintraffic / Digitraffic (over 470 road-weather cameras; images about every 10 minutes, CC BY 4.0 attribution), and London TfL JamCams (around 900 camera records; still images refreshed about every 3 minutes and short MP4 clips where supplied). Atlas reloads camera catalogs while the layer is enabled. These are refreshed still images or short clips, not uninterrupted live video.
+  - **Camera inventory:** Massachusetts MassDOT locations are retained as inventory-only reference records and are not drawn as watchable camera pins. Live JPEG imagery requires authorized TrafficLand access; NYC DOT's public viewer remains an external link and its developer feed requires a data-sharing agreement.
   - **Day/night boundary:** a solar-position calculation based on current UTC time, drawn as a line on the 3D globe; it is a calculated terminator, not a live illumination sensor.
 - Unified event feed with type filters and recency/severity sorting.
 - Per-source status for five feeds, automatic five-minute refresh, cached cable geometry, and graceful handling when one source is unavailable.
@@ -30,11 +30,13 @@ https://zhangbeier457-cmd.github.io/atlas-global/
 - NOAA: https://api.weather.gov/alerts/active?status=actual
 - GDELT DOC 2.0: https://api.gdeltproject.org/api/v2/doc/doc
 - Singapore LTA traffic snapshots: https://api.data.gov.sg/v1/transport/traffic-images
+- Finland Fintraffic / Digitraffic weather cameras: https://tie.digitraffic.fi/api/weathercam/v1/stations
+- London TfL JamCams: https://api.tfl.gov.uk/Place/Type/JamCam
 - MassDOT public CCTV asset inventory: https://gisstg.massdot.state.ma.us/arcgis/rest/services/Assets/CCTV/MapServer/0
 - Submarine cable geometries: https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1
 - Basemap: CARTO; map data © OpenStreetMap contributors.
 
-NOAA alerts are US-focused. NASA EONET is a curated catalog, not a complete real-time sensor network. The dashboard is informational and is not an emergency alert service. GDELT results represent media coverage, not verified incidents. Cable geometry is not live operational status. It does not yet include a verified global military/conflict feed, aircraft tracking, maritime AIS, a global CCTV network, continuous CCTV video, or live satellite video. CCTV coverage currently consists of Singapore's periodically refreshed public still images and MassDOT camera-location metadata; NYC's official public viewer is linked externally.
+NOAA alerts are US-focused. NASA EONET is a curated catalog, not a complete real-time sensor network. The dashboard is informational and is not an emergency alert service. GDELT results represent media coverage, not verified incidents. Cable geometry is not live operational status. It does not yet include a verified global military/conflict feed, aircraft tracking, maritime AIS, a global CCTV network, continuous CCTV video, or live satellite video. Public camera image coverage currently includes Singapore, Finland and London, plus a Massachusetts inventory-only reference layer; regional coverage is uneven and image/clip availability depends on each operator.
 
 ## Development checks
 
