@@ -7,7 +7,6 @@ const required = [
   "index.html",
   ".github/workflows/pages.yml",
   ".github/workflows/atlas-agent-check.yml",
-  ".github/workflows/pages-smoke-test.yml",
   "README.md",
   "ATLAS_AGENT.md"
 ];
