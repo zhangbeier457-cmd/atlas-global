@@ -50,3 +50,8 @@ There is currently no validated global real-time armed-conflict or military-acti
 ## Limits
 
 Atlas Agent automates repository checks and deployment workflows. It is not an unrestricted agent and cannot grant itself GitHub or Android permissions.
+
+
+## 3D globe implementation
+
+The map view is a Globe.gl / Three.js 3D Earth sphere, not a 2D Leaflet map. It uses a global Blue Marble texture, relief bump texture, night-sky background, graticules, atmosphere, interactive point markers and GeoJSON area overlays. Preserve mobile resizing, event-feed focus, layer toggles, and geographic/data-coverage caveats when extending it.
