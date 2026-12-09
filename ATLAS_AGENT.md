@@ -2,46 +2,51 @@
 
 Atlas Agent is the maintenance and quality-control layer for Atlas Global.
 
-## Phase 1: repository guardian (implemented)
+## Implemented capabilities
 
-The GitHub Actions workflow `.github/workflows/atlas-agent-check.yml` runs on pushes, pull requests, and manual dispatch.
+- CI validation of required files, data-source endpoints, responsive map controls, and inline JavaScript syntax.
+- Pre-deployment validation before GitHub Pages deployment.
+- Post-deployment public URL smoke test.
+- Deployment failure diagnostics.
 
-The deterministic validator `scripts/validate-site.mjs` checks:
-- Required website, workflow, and documentation files exist.
-- The mobile viewport and Leaflet map initialization remain present.
-- The public USGS earthquake feed and five-minute refresh remain configured.
-- Event filters, safe public-data rendering, and network error handling remain present.
-- The non-emergency disclaimer remains visible.
-- No insecure plain-HTTP URL is introduced.
-- Every inline JavaScript block passes Node.js syntax checking.
+## Atlas Global dashboard
 
-## Phase 2: deployment safeguards (implemented baseline)
+The public dashboard currently includes:
+- USGS earthquakes from the past 24 hours.
+- NASA EONET open natural events, including categories such as wildfires, severe storms, floods, volcanoes, landslides, drought, and dust/haze when curated by EONET.
+- NOAA active weather alerts for the United States.
+- Independent visibility switches for each map layer.
+- A unified event feed with type filtering and recency/severity sorting.
+- Full-world fit, default-view reset, fullscreen map, responsive resize handling, and mobile-first layout.
+- Automatic data refresh every five minutes and per-source status indicators.
 
-The Pages workflow validates the site before attempting deployment and writes a diagnostic summary if deployment fails. A separate smoke-test workflow checks the published URL, page title, map container, and USGS feed after a successful deployment.
+## Data sources and scope
 
-Known deployment blocker:
-- The last inspected Pages run failed during Configure Pages.
-- GitHub returned a missing Pages site response and denied the workflow's attempt to create it.
-- Upload and deploy steps were consequently skipped.
-- A successful validation run does not mean the public website is deployed.
+- USGS GeoJSON feed: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson
+- NASA EONET API v3: https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=200
+- NOAA active alerts: https://api.weather.gov/alerts/active?status=actual
 
-Next work:
-- Add uptime and feed-health monitoring after the public endpoint is available.
-- Add uptime and feed-health monitoring after the public endpoint is available.
-- Add controlled remediation only after the diagnosis and permissions model are tested.
+NOAA alerts cover the United States and its supported territories, not the whole world. NASA EONET is a curated natural-event catalog and is not a complete sensor feed. Public event data can be delayed, incomplete, revised, or unavailable. The interface is informational, not an emergency alert service.
 
-## Phase 3: mobile companion
+There is currently no validated global real-time armed-conflict or military-activity feed in the dashboard. Do not label unverified reports as confirmed events.
 
-A future Android companion may assist with approved device workflows. Android permissions, accessibility access, app installation, and other protected capabilities must be granted explicitly by the device owner. Atlas Agent will not bypass Android security controls.
-
-## Security model
+## Security and reliability
 
 - Never place API keys, passwords, or access tokens in website source code.
-- Use GitHub Actions secrets for server-side credentials when needed.
-- Grant workflows the minimum permissions required.
-- Treat public data as untrusted input and escape it before rendering.
+- Use HTTPS data sources.
+- Escape public text before inserting it into HTML.
+- Validate every inline JavaScript block with Node.js before deployment.
+- Treat each source independently: one failed source must not hide events from the others.
 - Ask for confirmation before destructive actions or changes to account security.
 
-## Current limitations
+## Next milestones
 
-Atlas Agent currently provides deterministic CI validation and deployment diagnostics. It is not an unrestricted autonomous agent and cannot grant itself GitHub or Android permissions. AI-assisted diagnosis and controlled remediation require a secured server-side integration and explicit permission boundaries.
+1. Add source-level freshness and data-quality indicators.
+2. Add verified global news and conflict reporting with source attribution and corroboration labels.
+3. Add event deduplication, time filters, and a timeline.
+4. Add a backend cache and uptime/feed-health monitoring.
+5. Extend Android companion automation only with explicit device-owner permissions.
+
+## Limits
+
+Atlas Agent automates repository checks and deployment workflows. It is not an unrestricted agent and cannot grant itself GitHub or Android permissions.
