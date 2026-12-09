@@ -39,7 +39,7 @@ if (existsSync("index.html")) {
     ["world map fit control", html.includes('id="fitBtn"')],
     ["map fullscreen control", html.includes('id="fullBtn"')],
     ["safe rendering of public data", html.includes("const esc=")],
-    ["network error handling", html.includes("catch(error)")],
+    ["network error handling", html.includes("catch(e)")],
     ["data coverage disclaimer", html.includes("暂无军事或冲突实时核验数据")]
   ];
 
