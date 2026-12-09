@@ -54,7 +54,7 @@ if (existsSync("index.html")) {
     ["Singapore camera image URL validation", html.includes("images\\.data\\.gov\\.sg")],
     ["Singapore camera snapshots refresh every 60 seconds", html.includes("if(enabled.cctv)loadCameras()") && html.includes("},60000)")],
     ["public CCTV map layer and camera detail", html.includes('data-layer="cctv"') && html.includes("function openCameraDetail") && html.includes("function loadCameras")],
-    ["CCTV is clearly identified as inventory, not live video", html.includes("not an integrated video feed") && html.includes("no video feed")],
+    ["CCTV is clearly identified as inventory, not live video", html.includes("not an integrated video feed") && html.includes("not continuous video")],
     ["CCTV inventory loads only when requested", !html.includes("['cctv',loadCameras,'cctvStatus']")],
     ["five-minute data refresh and day/night refresh", html.includes("setInterval(()=>{loadAll();if(enabled.daynight)renderGlobe()},300000)")],
     ["interactive layer controls", html.includes('data-layer="nasa"')],
