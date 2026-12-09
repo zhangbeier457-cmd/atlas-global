@@ -29,10 +29,12 @@ https://zhangbeier457-cmd.github.io/atlas-global/
 - NASA EONET v3: https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=200
 - NOAA: https://api.weather.gov/alerts/active?status=actual
 - GDELT DOC 2.0: https://api.gdeltproject.org/api/v2/doc/doc
+- Singapore LTA traffic snapshots: https://api.data.gov.sg/v1/transport/traffic-images
+- MassDOT public CCTV asset inventory: https://gisstg.massdot.state.ma.us/arcgis/rest/services/Assets/CCTV/MapServer/0
 - Submarine cable geometries: https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1
 - Basemap: CARTO; map data © OpenStreetMap contributors.
 
-NOAA alerts are US-focused. NASA EONET is a curated catalog, not a complete real-time sensor network. The dashboard is informational and is not an emergency alert service. GDELT results represent media coverage, not verified incidents. Cable geometry is not live operational status. It does not yet include a verified global military/conflict feed, aircraft tracking, maritime AIS, public CCTV streams, or live satellite video.
+NOAA alerts are US-focused. NASA EONET is a curated catalog, not a complete real-time sensor network. The dashboard is informational and is not an emergency alert service. GDELT results represent media coverage, not verified incidents. Cable geometry is not live operational status. It does not yet include a verified global military/conflict feed, aircraft tracking, maritime AIS, a global CCTV network, continuous CCTV video, or live satellite video. CCTV coverage currently consists of Singapore's periodically refreshed public still images and MassDOT camera-location metadata; NYC's official public viewer is linked externally.
 
 ## Development checks
 
