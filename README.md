@@ -43,3 +43,8 @@ GitHub Actions runs the validator before deployment and performs a public URL sm
 3. Add timeline, historical filters, and event deduplication.
 4. Add backend caching, uptime checks, and API health monitoring.
 5. Expand the mobile companion with explicit Android permissions.
+
+
+## 3D Earth globe
+
+The dashboard uses a rotatable and zoomable Globe.gl Earth sphere with global imagery, relief texture, graticules, atmospheric glow, and public-event markers/area overlays. Drag to rotate, pinch or scroll to zoom, and select an event in the feed to focus its location. Live event feeds remain USGS, NASA EONET, and NOAA (US coverage).
