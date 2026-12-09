@@ -1,0 +1,40 @@
+name: Atlas Agent - Public Deployment Smoke Test
+
+on:
+  workflow_run:
+    workflows: ["Deploy Atlas Global to GitHub Pages"]
+    types: [completed]
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check published website
+        shell: bash
+        env:
+          SITE_URL: https://zhangbeier457-cmd.github.io/atlas-global/
+        run: |
+          set -euo pipefail
+          html_file="$(mktemp)"
+          trap 'rm -f "$html_file"' EXIT
+
+          echo "Checking $SITE_URL"
+          curl --fail --silent --show-error --location \
+            --retry 10 --retry-delay 10 --retry-all-errors \
+            "$SITE_URL" --output "$html_file"
+
+          grep -qi '<title>ATLAS GLOBAL' "$html_file"
+          grep -q 'id="map"' "$html_file"
+          grep -q 'earthquake.usgs.gov/earthquakes/feed' "$html_file"
+
+          echo "PASS: public URL returned HTTP success"
+          echo "PASS: Atlas Global page title is present"
+          echo "PASS: interactive map container is present"
+          echo "PASS: USGS public data feed is configured"
