@@ -12,7 +12,6 @@ permissions:
 
 jobs:
   smoke-test:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -20,8 +19,16 @@ jobs:
         shell: bash
         env:
           SITE_URL: https://zhangbeier457-cmd.github.io/atlas-global/
+          DEPLOY_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "workflow_run" && "$DEPLOY_CONCLUSION" != "success" ]]; then
+            echo "Skipping public URL check because deployment concluded: $DEPLOY_CONCLUSION"
+            exit 0
+          fi
+
           html_file="$(mktemp)"
           trap 'rm -f "$html_file"' EXIT
 
