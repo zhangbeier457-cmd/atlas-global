@@ -75,19 +75,19 @@ jobs:
           noaa_file="$(mktemp)"
           trap 'rm -f "$usgs_file" "$nasa_file" "$noaa_file"' EXIT
 
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
+          curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 20 \
             "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson" \
             --output "$usgs_file"
           grep -q '"features"' "$usgs_file"
           echo "PASS: USGS GeoJSON endpoint"
 
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
+          curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 20 \
             "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=5" \
             --output "$nasa_file"
           grep -q '"events"' "$nasa_file"
           echo "PASS: NASA EONET events endpoint"
 
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
+          curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 20 \
             -H 'User-Agent: AtlasGlobal/1.0 (public dashboard)' \
             "https://api.weather.gov/alerts/active?status=actual" \
             --output "$noaa_file"
@@ -97,7 +97,7 @@ jobs:
           cables_file="$(mktemp)"
           trap 'rm -f "$usgs_file" "$nasa_file" "$noaa_file" "$gdelt_file" "$cables_file"' EXIT
 
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
+          curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 20 \
             "https://api.gdeltproject.org/api/v2/doc/doc?query=(earthquake%20OR%20flood%20OR%20wildfire)&mode=ArtList&format=json&maxrecords=5&timespan=24h&sort=DateDesc" \
             --max-time 45 --output "$gdelt_file"
           grep -q '"articles"' "$gdelt_file"
