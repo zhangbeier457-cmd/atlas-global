@@ -99,12 +99,12 @@ jobs:
 
           curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
             "https://api.gdeltproject.org/api/v2/doc/doc?query=(earthquake%20OR%20flood%20OR%20wildfire)&mode=ArtList&format=json&maxrecords=5&timespan=24h&sort=DateDesc" \
-            --output "$gdelt_file"
+            --max-time 45 --output "$gdelt_file"
           grep -q '"articles"' "$gdelt_file"
           echo "PASS: GDELT global news endpoint"
 
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
-            "https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1/query?where=1%3D1&outFields=shortname,cablesystem,owner,status&returnGeometry=true&outSR=4326&resultRecordCount=5&f=geojson" \
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 --max-time 45 \
+            "https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1/query?where=1%3D1&outFields=Name,Capacity_G,URL1,NotLive,InService&returnGeometry=true&outSR=4326&resultRecordCount=5&f=geojson" \
             --output "$cables_file"
           grep -q '"features"' "$cables_file"
           echo "PASS: public submarine cable geometry endpoint"
@@ -116,5 +116,5 @@ jobs:
           {
             echo "## Atlas Global deployment or smoke test did not complete"
             echo ""
-            echo "Inspect the failed step. The workflow checks the published site and all three public data feeds."
+            echo "Inspect the failed step. The workflow checks the published site and all five public data feeds."
           } >> "$GITHUB_STEP_SUMMARY"
