@@ -7,6 +7,7 @@ const required = [
   "index.html",
   ".github/workflows/pages.yml",
   ".github/workflows/atlas-agent-check.yml",
+  ".github/workflows/pages-smoke-test.yml",
   "README.md",
   "ATLAS_AGENT.md"
 ];
@@ -26,13 +27,18 @@ if (existsSync("index.html")) {
     ["HTML document declaration", /<!doctype html>/i],
     ["mobile viewport", /name="viewport"/i],
     ["map container", /id="map"/],
-    ["Leaflet map initialization", /L\.map\(['"]map['"]/],
-    ["USGS public earthquake feed", /earthquake\.usgs\.gov\/earthquakes\/feed/],
-    ["five-minute automatic refresh", /setInterval\(load,\s*300000\)/],
-    ["NASA natural events layer", /eonet\\.gsfc\\.nasa\\.gov\\/api\\/v3\\/events/],\n    ["NOAA weather alerts layer", /api\\.weather\\.gov\\/alerts\\/active/],\n    ["layer visibility controls", /data-layer="nasa"/],\n    ["world map fit control", /id="fitBtn"/],\n    ["map fullscreen control", /id="fullBtn"/],\n    ["responsive map resize handling", /invalidateSize/],
-    ["safe rendering of public data", /const esc\s*=/],
-    ["network error handling", /catch\(e\)/],
-    ["non-emergency disclaimer", /非应急预警系统/]
+    ["Leaflet map initialization", /L\\.map\\(['"]map['"]/],
+    ["USGS earthquake feed", /earthquake\\.usgs\\.gov\\/earthquakes\\/feed/],
+    ["NASA EONET natural events feed", /eonet\\.gsfc\\.nasa\\.gov\\/api\\/v3\\/events/],
+    ["NOAA weather alerts feed", /api\\.weather\\.gov\\/alerts\\/active/],
+    ["five-minute automatic refresh", /setInterval\\(loadAll,\\s*300000\\)/],
+    ["interactive layer controls", /data-layer="nasa"/],
+    ["world map fit control", /id="fitBtn"/],
+    ["map fullscreen control", /id="fullBtn"/],
+    ["responsive map resize handling", /invalidateSize/],
+    ["safe rendering of public data", /const esc\\s*=/],
+    ["network error handling", /catch\\(error\\)/],
+    ["data coverage disclaimer", /暂无军事或冲突实时核验数据/]
   ];
 
   for (const [label, pattern] of checks) {
@@ -43,12 +49,12 @@ if (existsSync("index.html")) {
     }
   }
 
-  if (/http:\/\//i.test(html)) {
+  if (/http:\\/\\//i.test(html)) {
     console.error("FAIL insecure HTTP URL found; use HTTPS");
     failed = true;
   } else console.log("PASS all page URLs use HTTPS");
 
-  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
     .map(match => match[1].trim())
     .filter(Boolean);
 
