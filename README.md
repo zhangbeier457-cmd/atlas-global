@@ -11,6 +11,7 @@ Mobile-friendly global public-data situational awareness dashboard.
 - Event details, depth, magnitude and relative time
 - Automatic refresh every five minutes
 - GitHub Pages deployment workflow with a pre-deployment validation gate
+- Post-deployment public URL smoke test
 - Atlas Agent CI checks for required files, core features, secure URLs, and inline JavaScript syntax
 
 ## Run locally
