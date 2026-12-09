@@ -1,39 +1,45 @@
 # Atlas Global
 
-Mobile-friendly global public-data situational awareness dashboard.
+Mobile-first global public-data situational awareness dashboard.
 
-## Current version
+## Dashboard features
 
-- Dark operations-center interface
-- Interactive global map (Leaflet + CARTO basemap)
-- Live USGS earthquake feed (past 24 hours)
-- Magnitude and significance filters
-- Event details, depth, magnitude and relative time
-- Automatic refresh every five minutes
-- GitHub Pages deployment workflow with a pre-deployment validation gate
-- Post-deployment public URL smoke test
-- Atlas Agent CI checks for required files, core features, secure URLs, and inline JavaScript syntax
+- Responsive dark command-center interface.
+- Interactive global map with world-fit, reset-view, zoom, and fullscreen controls.
+- Independent map layers:
+  - **USGS earthquakes:** global events from the past 24 hours.
+  - **NASA EONET:** curated open natural events, including fires, storms, floods, volcanoes, landslides, and more.
+  - **NOAA weather alerts:** active alerts for the United States and supported territories.
+- Unified event feed with type filters and recency/severity sorting.
+- Per-source status, automatic five-minute refresh, and graceful handling when one source is unavailable.
 
-## Run locally
+## Public site
 
-Open `index.html` in a modern browser. A network connection is required for map tiles and live USGS data.
+https://zhangbeier457-cmd.github.io/atlas-global/
 
-Run the automated checks with Node.js 22 or later:
+## Data sources
+
+- USGS: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson
+- NASA EONET v3: https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=200
+- NOAA: https://api.weather.gov/alerts/active?status=actual
+- Basemap: CARTO; map data © OpenStreetMap contributors.
+
+NOAA alerts are US-focused. NASA EONET is a curated catalog, not a complete real-time sensor network. The dashboard is informational and is not an emergency alert service. It does not yet include a verified global military/conflict feed.
+
+## Development checks
+
+Requires Node.js 22 or later:
 
 ```bash
 node scripts/validate-site.mjs
 ```
 
-## Data and limitations
-
-Earthquake data comes from the USGS public GeoJSON feed. This is an informational visualization, not an emergency alert service. Map tiles are provided by CARTO and map data by OpenStreetMap contributors.
-
-The deployment workflow requires GitHub Pages to be enabled for the repository. A successful code-validation workflow does not mean the public website has been deployed.
+GitHub Actions runs the validator before deployment and performs a public URL smoke test.
 
 ## Roadmap
 
-1. Complete and verify public deployment.
-2. Add deployment URL smoke tests and uptime/feed-health monitoring.
-3. Add global news and other event feeds from verifiable public sources.
-4. Add source attribution, event deduplication, time filters, configurable layers, and a map timeline.
-5. Add backend caching, API health monitoring, and deployment hardening.
+1. Verify source freshness and improve event-quality metadata.
+2. Add attributed global news and corroborated conflict reporting.
+3. Add timeline, historical filters, and event deduplication.
+4. Add backend caching, uptime checks, and API health monitoring.
+5. Expand the mobile companion with explicit Android permissions.
