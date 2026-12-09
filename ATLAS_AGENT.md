@@ -32,11 +32,13 @@ The public dashboard currently includes:
 - NASA EONET API v3: https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=200
 - NOAA active alerts: https://api.weather.gov/alerts/active?status=actual
 - GDELT DOC 2.0: https://api.gdeltproject.org/api/v2/doc/doc
+- Singapore LTA public traffic snapshot API: https://api.data.gov.sg/v1/transport/traffic-images
+- MassDOT CCTV asset inventory: https://gisstg.massdot.state.ma.us/arcgis/rest/services/Assets/CCTV/MapServer/0
 - Global cable geometry service: https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1
 
 NOAA alerts cover the United States and its supported territories, not the whole world. NASA EONET is a curated natural-event catalog and is not a complete sensor feed. Public event data can be delayed, incomplete, revised, or unavailable. The interface is informational, not an emergency alert service.
 
-GDELT news is media coverage, not incident verification, and its source-country field is not an incident geolocation. Cable paths are reference geography and do not indicate operational status. There is currently no validated global real-time armed-conflict or military-activity feed, aircraft feed, maritime AIS feed, CCTV network, or live satellite-video feed in the dashboard. Do not label unverified reports as confirmed events.
+GDELT news is media coverage, not incident verification, and its source-country field is not an incident geolocation. Cable paths are reference geography and do not indicate operational status. There is currently no validated global real-time armed-conflict or military-activity feed, aircraft feed, maritime AIS feed, global CCTV network, continuous CCTV-video feed, or live satellite-video feed. CCTV support is regional: Singapore periodically refreshed still snapshots plus MassDOT camera-location metadata; NYC's official viewer is linked externally. Do not label unverified reports as confirmed events.
 
 ## Security and reliability
 
