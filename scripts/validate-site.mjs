@@ -29,7 +29,7 @@ if (existsSync("index.html")) {
     ["Leaflet map initialization", /L\.map\(['"]map['"]/],
     ["USGS public earthquake feed", /earthquake\.usgs\.gov\/earthquakes\/feed/],
     ["five-minute automatic refresh", /setInterval\(load,\s*300000\)/],
-    ["earthquake filters", /data-filter="significant"/],
+    ["NASA natural events layer", /eonet\\.gsfc\\.nasa\\.gov\\/api\\/v3\\/events/],\n    ["NOAA weather alerts layer", /api\\.weather\\.gov\\/alerts\\/active/],\n    ["layer visibility controls", /data-layer="nasa"/],\n    ["world map fit control", /id="fitBtn"/],\n    ["map fullscreen control", /id="fullBtn"/],\n    ["responsive map resize handling", /invalidateSize/],
     ["safe rendering of public data", /const esc\s*=/],
     ["network error handling", /catch\(e\)/],
     ["non-emergency disclaimer", /非应急预警系统/]
