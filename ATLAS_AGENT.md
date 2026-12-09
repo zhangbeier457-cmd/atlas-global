@@ -15,6 +15,8 @@ The public dashboard currently includes:
 - USGS earthquakes from the past 24 hours.
 - NASA EONET open natural events, including categories such as wildfires, severe storms, floods, volcanoes, landslides, drought, and dust/haze when curated by EONET.
 - NOAA active weather alerts for the United States.
+- GDELT DOC 2.0 global news coverage in the event feed; article links are original publisher links and coverage is not treated as independent verification.
+- Public submarine cable route geometries rendered as globe paths; these are reference routes, not live operational/health telemetry.
 - Independent visibility switches for each map layer.
 - A unified event feed with type filtering and recency/severity sorting.
 - Full-world fit, default-view reset, fullscreen map, responsive resize handling, and mobile-first layout.
@@ -25,10 +27,12 @@ The public dashboard currently includes:
 - USGS GeoJSON feed: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson
 - NASA EONET API v3: https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=200
 - NOAA active alerts: https://api.weather.gov/alerts/active?status=actual
+- GDELT DOC 2.0: https://api.gdeltproject.org/api/v2/doc/doc
+- Global cable geometry service: https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1
 
 NOAA alerts cover the United States and its supported territories, not the whole world. NASA EONET is a curated natural-event catalog and is not a complete sensor feed. Public event data can be delayed, incomplete, revised, or unavailable. The interface is informational, not an emergency alert service.
 
-There is currently no validated global real-time armed-conflict or military-activity feed in the dashboard. Do not label unverified reports as confirmed events.
+GDELT news is media coverage, not incident verification, and its source-country field is not an incident geolocation. Cable paths are reference geography and do not indicate operational status. There is currently no validated global real-time armed-conflict or military-activity feed, aircraft feed, maritime AIS feed, CCTV network, or live satellite-video feed in the dashboard. Do not label unverified reports as confirmed events.
 
 ## Security and reliability
 
@@ -41,10 +45,10 @@ There is currently no validated global real-time armed-conflict or military-acti
 
 ## Next milestones
 
-1. Add source-level freshness and data-quality indicators.
-2. Add verified global news and conflict reporting with source attribution and corroboration labels.
-3. Add event deduplication, time filters, and a timeline.
-4. Add a backend cache and uptime/feed-health monitoring.
+1. Add a same-origin backend cache/proxy for browser-restricted aircraft and maritime feeds.
+2. Add NASA GIBS near-real-time imagery and a validated day/night overlay.
+3. Add authorized public CCTV and broadcast streams with stream-health checks.
+4. Add event deduplication, time filters, and a timeline with corroboration labels.
 5. Extend Android companion automation only with explicit device-owner permissions.
 
 ## Limits
