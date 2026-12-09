@@ -80,7 +80,7 @@ const globe=Globe()(document.getElementById('map'))
  .pointColor(d=>COLORS[d.type]||'#55d9e8').pointResolution(12)
  .pointLabel(d=>'<div style="padding:6px 8px;color:#e7f2fc;background:#0b1b2b;border:1px solid #315064;border-radius:6px;font:12px sans-serif"><b>'+esc(d.title)+'</b><br>'+esc(d.sourceLabel)+' · '+esc(d.timeLabel)+'</div>')
  .onPointClick(d=>showToast(d.title+' · '+d.timeLabel));
-const controls=globe.controls();controls.enableDamping=true;controls.dampingFactor=0.08;controls.autoRotate=true;controls.autoRotateSpeed=0.35;
+const controls=globe.controls();controls.enableDamping=true;controls.dampingFactor=0.08;controls.autoRotate=false;
 let toastTimer;
 function showToast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
 function setStatus(id,ok){$(id).textContent=(ok?'● ':'○ ')+({usgsStatus:'USGS',nasaStatus:'NASA',noaaStatus:'NOAA'}[id]);$(id).className=ok?'statusok':'statusbad'}
@@ -96,7 +96,7 @@ async function loadWeather(){const j=await getJson(SOURCES.weather);data.weather
 async function loadAll(){const b=$('refreshBtn');b.disabled=true;b.textContent='加载中…';for(const [k,fn,id] of [['quakes',loadQuakes,'usgsStatus'],['nasa',loadNasa,'nasaStatus'],['weather',loadWeather,'noaaStatus']]){}await Promise.all([['quakes',loadQuakes,'usgsStatus'],['nasa',loadNasa,'nasaStatus'],['weather',loadWeather,'noaaStatus']].map(async([k,fn,id])=>{try{await fn()}catch(e){data[k].loaded=false;setStatus(id,false);console.warn(k,e.message)}}));updateMetrics();b.disabled=false;b.textContent='↻ 刷新'}
 document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.layer;enabled[k]=!enabled[k];b.setAttribute('aria-pressed',String(enabled[k]));renderGlobe()}));
 $('typeFilter').addEventListener('change',renderFeed);$('sortFilter').addEventListener('change',renderFeed);$('refreshBtn').addEventListener('click',loadAll);
-$('fitBtn').addEventListener('click',()=>{controls.autoRotate=true;globe.pointOfView({lat:18,lng:0,altitude:2.5},1000)});
+$('fitBtn').addEventListener('click',()=>{controls.autoRotate=false;globe.pointOfView({lat:18,lng:0,altitude:2.5},1000)});
 $('locateBtn').addEventListener('click',()=>{controls.autoRotate=false;globe.pointOfView({lat:18,lng:0,altitude:2.5},700)});
 $('fullBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await $('mapCard').requestFullscreen();else await document.exitFullscreen()}catch{showToast('当前浏览器不支持全屏')}setTimeout(resizeGlobe,250)});
 document.addEventListener('fullscreenchange',()=>{$('fullBtn').textContent=document.fullscreenElement?'退出全屏':'全屏';setTimeout(resizeGlobe,200)});
