@@ -62,6 +62,8 @@ jobs:
           grep -q 'id="map"' "$html_file"
           grep -q 'eonet.gsfc.nasa.gov/api/v3/events' "$html_file"
           grep -q 'api.weather.gov/alerts/active' "$html_file"
+          grep -q 'api.gdeltproject.org/api/v2/doc/doc' "$html_file"
+          grep -q 'Global_Submarine_Cable_Map/FeatureServer/1/query' "$html_file"
           echo "PASS: deployed site and multi-layer interface"
 
       - name: Verify public data feeds
@@ -91,6 +93,21 @@ jobs:
             --output "$noaa_file"
           grep -q '"features"' "$noaa_file"
           echo "PASS: NOAA active alerts endpoint"
+          gdelt_file="$(mktemp)"
+          cables_file="$(mktemp)"
+          trap 'rm -f "$usgs_file" "$nasa_file" "$noaa_file" "$gdelt_file" "$cables_file"' EXIT
+
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
+            "https://api.gdeltproject.org/api/v2/doc/doc?query=(earthquake%20OR%20flood%20OR%20wildfire)&mode=ArtList&format=json&maxrecords=5&timespan=24h&sort=DateDesc" \
+            --output "$gdelt_file"
+          grep -q '"articles"' "$gdelt_file"
+          echo "PASS: GDELT global news endpoint"
+
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
+            "https://services.arcgis.com/bDAhvQYMG4WL8O5o/arcgis/rest/services/Global_Submarine_Cable_Map/FeatureServer/1/query?where=1%3D1&outFields=shortname,cablesystem,owner,status&returnGeometry=true&outSR=4326&resultRecordCount=5&f=geojson" \
+            --output "$cables_file"
+          grep -q '"features"' "$cables_file"
+          echo "PASS: public submarine cable geometry endpoint"
 
       - name: Explain deployment failure
         if: failure()
