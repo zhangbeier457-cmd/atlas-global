@@ -53,6 +53,7 @@ if (existsSync("index.html")) {
     ["Singapore public traffic snapshot API", html.includes("api.data.gov.sg/v1/transport/traffic-images")],
     ["Singapore camera image URL validation", html.includes("images\\.data\\.gov\\.sg")],
     ["Singapore camera snapshots refresh every 60 seconds", html.includes("if(enabled.cctv)loadCameras()") && html.includes("},60000)")],
+    ["open camera preview refreshes with the latest image", html.includes("if(selectedCameraId){const selected=data.cctv.find")],
     ["public CCTV map layer and camera detail", html.includes('data-layer="cctv"') && html.includes("function openCameraDetail") && html.includes("function loadCameras")],
     ["CCTV is clearly identified as inventory, not live video", html.includes("not an integrated video feed") && html.includes("not continuous video")],
     ["CCTV inventory loads only when requested", !html.includes("['cctv',loadCameras,'cctvStatus']")],
