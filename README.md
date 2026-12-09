@@ -12,6 +12,8 @@ Mobile-first global public-data situational awareness dashboard.
   - **NOAA weather alerts:** active alerts for the United States and supported territories.
   - **GDELT global news:** recent worldwide media coverage, with publisher, source country, timestamp, and original article link. News is not independently verified and is not geolocated to an exact incident point.
   - **Submarine cables:** public global cable route geometries from an ArcGIS feature service sourced from Greg's Cable Map (GPL). Routes are reference geography, not live cable health/status.
+  - **NASA GIBS satellite imagery:** daily MODIS Terra corrected true-colour global imagery. The viewer requests the newest available image from the previous five days; this is satellite imagery, not live video, and is typically delayed by about a day.
+  - **Day/night boundary:** a solar-position calculation based on current UTC time, drawn as a line on the 3D globe; it is a calculated terminator, not a live illumination sensor.
 - Unified event feed with type filters and recency/severity sorting.
 - Per-source status for five feeds, automatic five-minute refresh, cached cable geometry, and graceful handling when one source is unavailable.
 
@@ -43,7 +45,7 @@ GitHub Actions runs the validator before deployment and performs a public URL sm
 ## Roadmap
 
 1. Add a backend cache/proxy for feeds that block browser CORS, including aircraft and maritime data.
-2. Add daily NASA GIBS imagery and a correctly labelled day/night terminator.
+2. Add aircraft tracking and maritime AIS only after provider access, coverage, and rate limits are validated.
 3. Add licensed public camera streams and broadcast sources with stream-health checks.
 4. Add event corroboration, timeline, historical filters, and source-quality metadata.
 5. Add backend uptime checks and API health monitoring.
