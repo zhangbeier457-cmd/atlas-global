@@ -20,7 +20,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -47,15 +47,57 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+      - name: Verify published website
+        shell: bash
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          html_file="$(mktemp)"
+          trap 'rm -f "$html_file"' EXIT
+          curl --fail --silent --show-error --location \
+            --retry 10 --retry-delay 8 --retry-all-errors \
+            "$SITE_URL" --output "$html_file"
+          grep -qi '<title>ATLAS GLOBAL' "$html_file"
+          grep -q 'id="map"' "$html_file"
+          grep -q 'eonet.gsfc.nasa.gov/api/v3/events' "$html_file"
+          grep -q 'api.weather.gov/alerts/active' "$html_file"
+          echo "PASS: deployed site and multi-layer interface"
+
+      - name: Verify public data feeds
+        shell: bash
+        run: |
+          set -euo pipefail
+          usgs_file="$(mktemp)"
+          nasa_file="$(mktemp)"
+          noaa_file="$(mktemp)"
+          trap 'rm -f "$usgs_file" "$nasa_file" "$noaa_file"' EXIT
+
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
+            "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson" \
+            --output "$usgs_file"
+          grep -q '"features"' "$usgs_file"
+          echo "PASS: USGS GeoJSON endpoint"
+
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
+            "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=5" \
+            --output "$nasa_file"
+          grep -q '"events"' "$nasa_file"
+          echo "PASS: NASA EONET events endpoint"
+
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 \
+            -H 'User-Agent: AtlasGlobal/1.0 (public dashboard)' \
+            "https://api.weather.gov/alerts/active?status=actual" \
+            --output "$noaa_file"
+          grep -q '"features"' "$noaa_file"
+          echo "PASS: NOAA active alerts endpoint"
+
       - name: Explain deployment failure
         if: failure()
         shell: bash
         run: |
           {
-            echo "## Atlas Global deployment did not complete"
+            echo "## Atlas Global deployment or smoke test did not complete"
             echo ""
-            echo "The site was validated before deployment. Inspect the failed step above."
-            echo "If Configure Pages reports that the Pages site is missing or cannot be created,"
-            echo "the repository's Pages service must be enabled by an account with the required permission."
-            echo "This workflow cannot bypass GitHub account or repository security permissions."
+            echo "Inspect the failed step. The workflow checks the published site and all three public data feeds."
           } >> "$GITHUB_STEP_SUMMARY"
