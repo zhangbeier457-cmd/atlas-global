@@ -65,6 +65,8 @@ jobs:
           grep -q 'api.gdeltproject.org/api/v2/doc/doc' "$html_file"
           grep -q 'Global_Submarine_Cable_Map/FeatureServer/1/query' "$html_file"
           grep -q 'Assets/CCTV/MapServer/0/query' "$html_file"
+          grep -q 'tie.digitraffic.fi/api/weathercam/v1/stations' "$html_file"
+          grep -q 'api.tfl.gov.uk/Place/Type/JamCam' "$html_file"
           grep -q 'data-layer="cctv"' "$html_file"
           echo "PASS: deployed site and multi-layer interface"
 
@@ -127,6 +129,18 @@ jobs:
             --output "$sg_file"
           grep -q '"cameras"' "$sg_file"
           echo "PASS: Singapore LTA public traffic snapshot API"
+
+          curl --fail --silent --show-error --location --compressed --retry 1 --retry-delay 2 --max-time 25 \
+            "https://tie.digitraffic.fi/api/weathercam/v1/stations" \
+            --output "$fi_file"
+          grep -q '"features"' "$fi_file"
+          echo "PASS: Finland Fintraffic public weather-camera API"
+
+          curl --fail --silent --show-error --location --retry 1 --retry-delay 2 --max-time 25 \
+            "https://api.tfl.gov.uk/Place/Type/JamCam" \
+            --output "$tfl_file"
+          grep -q '"JamCam"' "$tfl_file"
+          echo "PASS: London TfL JamCam public API"
 
       - name: Explain deployment failure
         if: failure()
