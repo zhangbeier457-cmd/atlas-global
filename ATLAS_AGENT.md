@@ -17,6 +17,8 @@ The public dashboard currently includes:
 - NOAA active weather alerts for the United States.
 - GDELT DOC 2.0 global news coverage in the event feed; article links are original publisher links and coverage is not treated as independent verification.
 - Public submarine cable route geometries rendered as globe paths; these are reference routes, not live operational/health telemetry.
+- NASA GIBS daily MODIS Terra corrected true-colour imagery, requested from the newest available date in a five-day fallback window; imagery is not live video.
+- A solar-position-based day/night terminator calculated from current UTC time and drawn as a globe path.
 - Independent visibility switches for each map layer.
 - A unified event feed with type filtering and recency/severity sorting.
 - Full-world fit, default-view reset, fullscreen map, responsive resize handling, and mobile-first layout.
@@ -46,7 +48,7 @@ GDELT news is media coverage, not incident verification, and its source-country 
 ## Next milestones
 
 1. Add a same-origin backend cache/proxy for browser-restricted aircraft and maritime feeds.
-2. Add NASA GIBS near-real-time imagery and a validated day/night overlay.
+2. Add aircraft tracking and maritime AIS through a server-side cache/proxy after provider coverage and rate limits are validated.
 3. Add authorized public CCTV and broadcast streams with stream-health checks.
 4. Add event deduplication, time filters, and a timeline with corroboration labels.
 5. Extend Android companion automation only with explicit device-owner permissions.
