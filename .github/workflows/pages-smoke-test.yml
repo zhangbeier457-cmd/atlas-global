@@ -1,9 +1,7 @@
 name: Atlas Agent - Public Deployment Smoke Test
 
 on:
-  workflow_run:
-    workflows: ["Deploy Atlas Global to GitHub Pages"]
-    types: [completed]
+  push:
     branches: ["main"]
   workflow_dispatch:
 
@@ -19,22 +17,14 @@ jobs:
         shell: bash
         env:
           SITE_URL: https://zhangbeier457-cmd.github.io/atlas-global/
-          DEPLOY_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-
-          if [[ "$EVENT_NAME" == "workflow_run" && "$DEPLOY_CONCLUSION" != "success" ]]; then
-            echo "Skipping public URL check because deployment concluded: $DEPLOY_CONCLUSION"
-            exit 0
-          fi
-
           html_file="$(mktemp)"
           trap 'rm -f "$html_file"' EXIT
 
-          echo "Checking $SITE_URL"
+          echo "Checking $SITE_URL (deployment may still be propagating)"
           curl --fail --silent --show-error --location \
-            --retry 10 --retry-delay 10 --retry-all-errors \
+            --retry 12 --retry-delay 10 --retry-all-errors \
             "$SITE_URL" --output "$html_file"
 
           grep -qi '<title>ATLAS GLOBAL' "$html_file"
