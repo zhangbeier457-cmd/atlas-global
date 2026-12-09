@@ -1,9 +1,9 @@
 name: Atlas Agent - Public Deployment Smoke Test
 
 on:
-  push:
-    branches: ["main"]
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["Deploy Atlas Global to GitHub Pages"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -11,27 +11,42 @@ permissions:
 jobs:
   smoke-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Check published website
+      - name: Check deployed website and public data feeds
         shell: bash
         env:
           SITE_URL: https://zhangbeier457-cmd.github.io/atlas-global/
+          DEPLOY_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
           set -euo pipefail
+
+          if [[ "$DEPLOY_CONCLUSION" != "success" ]]; then
+            echo "Skipping checks because deployment concluded: $DEPLOY_CONCLUSION"
+            exit 0
+          fi
+
           html_file="$(mktemp)"
-          trap 'rm -f "$html_file"' EXIT
+          usgs_file="$(mktemp)"
+          nasa_file="$(mktemp)"
+          noaa_file="$(mktemp)"
+          trap 'rm -f "$html_file" "$usgs_file" "$nasa_file" "$noaa_file"' EXIT
 
-          echo "Checking $SITE_URL (deployment may still be propagating)"
-          curl --fail --silent --show-error --location \
-            --retry 12 --retry-delay 10 --retry-all-errors \
-            "$SITE_URL" --output "$html_file"
-
+          curl --fail --silent --show-error --location --retry 10 --retry-delay 8 --retry-all-errors "$SITE_URL" --output "$html_file"
           grep -qi '<title>ATLAS GLOBAL' "$html_file"
           grep -q 'id="map"' "$html_file"
-          grep -q 'earthquake.usgs.gov/earthquakes/feed' "$html_file"
+          grep -q 'eonet.gsfc.nasa.gov/api/v3/events' "$html_file"
+          grep -q 'api.weather.gov/alerts/active' "$html_file"
+          echo "PASS deployed website and multi-layer UI"
 
-          echo "PASS: public URL returned HTTP success"
-          echo "PASS: Atlas Global page title is present"
-          echo "PASS: interactive map container is present"
-          echo "PASS: USGS public data feed is configured"
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson" --output "$usgs_file"
+          grep -q '"features"' "$usgs_file"
+          echo "PASS USGS GeoJSON endpoint"
+
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=5" --output "$nasa_file"
+          grep -q '"events"' "$nasa_file"
+          echo "PASS NASA EONET events endpoint"
+
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 3 -H 'User-Agent: AtlasGlobal/1.0 (public dashboard)' "https://api.weather.gov/alerts/active?status=actual" --output "$noaa_file"
+          grep -q '"features"' "$noaa_file"
+          echo "PASS NOAA active alerts endpoint"
