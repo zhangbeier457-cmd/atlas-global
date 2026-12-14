@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>东方明珠塔 · 手机3D模型</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#dceaf2;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
+#view{position:absolute;inset:0}canvas{display:block}
+.panel{position:absolute;left:12px;right:12px;top:12px;padding:12px 14px;border:1px solid #ffffffa8;border-radius:16px;background:#f7fbffcf;backdrop-filter:blur(12px);color:#183044;box-shadow:0 5px 24px #36556b20}
+h1{font-size:17px;margin:0 0 3px;font-weight:750}.sub{font-size:11px;color:#526a7b}
+.controls{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{border:1px solid #ffffffa8;border-radius:999px;padding:10px 15px;background:#f7fbffe8;color:#183044;font-size:13px;font-weight:650;box-shadow:0 4px 16px #36556b20}
+button:active{transform:scale(.97)}#hint{position:absolute;left:0;right:0;bottom:76px;text-align:center;color:#38566a;font-size:11px;text-shadow:0 1px 2px white}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#23445a;font-size:14px;background:#dceaf2}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div class="panel"><h1>上海 · 东方明珠电视塔</h1><div class="sub">交互式 3D 建筑模型 · 白天场景　｜　双指缩放 · 单指旋转</div></div>
+<div id="hint">拖动旋转模型 · 双指或滚轮缩放 · 点击按钮切换视角</div>
+<div class="controls">
+<button id="home">重置视角</button><button id="spin">自动旋转：开</button><button id="wire">结构线框</button>
+</div>
+<div id="loading">正在加载 3D 模型…</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const mount=document.getElementById('view');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xdceaf2);
+scene.fog=new THREE.Fog(0xdceaf2,260,650);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,1200);
+camera.position.set(190,-280,190);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf6ff,0x66717a,2.0));
+const sun=new THREE.DirectionalLight(0xfff2d8,3.0);sun.position.set(150,-180,260);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xc5e4ff,1.2);fill.position.set(-130,80,150);scene.add(fill);
+const mat=(color,metal=0,rough=.4,opacity=1)=>new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,transparent:opacity<1,opacity});
+const ivory=mat(0xe7e1d2,.28,.3), steel=mat(0x778b98,.8,.25), red=mat(0xb92e27,.35,.28), glass=mat(0x397b9a,.55,.18,.82), dark=mat(0x17394c,.6,.2), groundMat=mat(0xc8d0ce,.08,.7), waterMat=mat(0x5b91a8,.3,.22);
+const tower=new THREE.Group();scene.add(tower);
+function add(mesh,name){mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;tower.add(mesh);return mesh}
+function cylinder(name,r1,r2,h,z,material,segments=96){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments,1),material);m.position.z=z;return add(m,name)}
+function sphere(name,x,y,z,rx,ry,rz,material){const m=new THREE.Mesh(new THREE.SphereGeometry(1,64,40),material);m.position.set(x,y,z);m.scale.set(rx,ry,rz);return add(m,name)}
+function torus(name,z,r,t,material){const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,128),material);m.position.z=z;return add(m,name)}
+function rod(name,a,b,r,material,radial=12){const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(v2,v1);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),radial),material);m.position.copy(v1).add(v2).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return add(m,name)}
+cylinder('圆形基座',31,31,6,3,ivory);
+cylinder('基座金属压边',24,24,2,7,steel);
+cylinder('下部塔柱',3.8,7.3,82,49,ivory);
+cylinder('中央主塔柱',1.35,2.25,285,190,ivory);
+for(const [z,r] of [[105,25],[270,18.5],[350,10.2]]){
+ sphere('球体结构',0,0,z,r,r,r,z===350?ivory:red);
+ sphere('玻璃观景带',0,0,z,r*1.012,r*1.012,r*.53,glass);
+ const bands=z===105?[-19,-14,0,14,19]:z===270?[-14,-10,0,10,14]:[-7,-4,0,4,7];
+ for(const dz of bands){const rr=r*Math.sqrt(Math.max(.05,1-(dz/r)**2));torus('环形金属窗框',z+dz,rr,z===350?.22:.38,steel)}
+ torus('红色环形装饰',z,r*1.008,z===350?.28:.55,red);
+ for(let j=0;j<32;j++){const a=j*Math.PI*2/32,pts=[];for(let k=0;k<=20;k++){const lat=-Math.PI/2+Math.PI*k/20,rr=r*Math.cos(lat);pts.push([rr*Math.cos(a),rr*Math.sin(a),z+r*Math.sin(lat)])}for(let k=0;k<20;k++)rod('球体竖向钢肋',pts[k],pts[k+1],z===350?.10:.16,steel,8)}
+ for(let j=0;j<48;j++){const a=j*Math.PI*2/48;for(const dz of [-r*.12,0,r*.12]){const rr=Math.sqrt(r*r-dz*dz)+.18;rod('玻璃分格竖框',[rr*Math.cos(a),rr*Math.sin(a),z+dz-1.1],[rr*Math.cos(a),rr*Math.sin(a),z+dz+1.1],.10,dark,6)}}
+}
+for(let i=0;i<3;i++){const a=i*Math.PI*2/3+Math.PI/6;rod('三根斜撑主立柱',[31*Math.cos(a),31*Math.sin(a),8],[4.2*Math.cos(a),4.2*Math.sin(a),92],1.7,ivory,24);rod('斜撑辅助拉杆',[24*Math.cos(a),24*Math.sin(a),18],[5*Math.cos(a),5*Math.sin(a),86],.65,steel,16)}
+cylinder('下球体下方连接颈',3,4.2,27,83,steel);
+cylinder('上下球体之间塔柱',2.5,3.2,128,187,ivory);
+cylinder('上球体上方塔柱',1.8,2.5,70,319,ivory);
+for(const [z,r] of [[88,4.1],[121,3.4],[190,3.1],[205,2.8],[316,2.4],[326,2.1]])torus('塔柱连接环',z,r,.32,steel);
+cylinder('天线底座',2.2,3.6,9,362,steel);
+cylinder('天线红色下段',1,1.8,54,391,red,64);
+cylinder('天线银色上段',.18,.75,50,442,steel,48);
+for(const [z,r] of [[371,2],[405,1.25],[430,.8],[454,.48]])torus('天线装饰环',z,r,.15,steel);
+sphere('天线尖端',0,0,468,.32,.32,1,steel);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(58,58,4,128),groundMat);base.position.z=-2;add(base,'展示底座');
+const river=new THREE.Mesh(new THREE.BoxGeometry(220,62,1),waterMat);river.position.set(0,68,-3);add(river,'黄浦江示意');
+const grid=new THREE.GridHelper(400,40,0x9baeb7,0xb9c8ce);grid.position.z=.1;scene.add(grid);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,220);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=95;controls.maxDistance=650;controls.maxPolarAngle=Math.PI*.49;
+let auto=true,wire=false;
+document.getElementById('home').onclick=()=>{camera.position.set(190,-280,190);controls.target.set(0,0,220);controls.update()};
+document.getElementById('spin').onclick=e=>{auto=!auto;e.target.textContent='自动旋转：'+(auto?'开':'关')};
+document.getElementById('wire').onclick=e=>{wire=!wire;tower.traverse(o=>{if(o.isMesh)o.material.wireframe=wire});e.target.textContent=wire?'恢复实体':'结构线框'};
+document.getElementById('loading').remove();
+function animate(){requestAnimationFrame(animate);if(auto)tower.rotation.z+=.0018;controls.update();renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
