@@ -6,6 +6,9 @@ try {
   page.on("pageerror",e=>errors.push(e.message));
   await page.goto("http://127.0.0.1:8765/black-mesa/?smoke=1",{waitUntil:"domcontentloaded",timeout:30000});
   await page.waitForFunction(()=>window.__blackMesaReady===true,null,{timeout:60000});
+  await page.waitForFunction(()=>{const s=window.__bmTest?.getState();return s?.modelsLoaded===true&&s?.environmentModelsLoaded===true},null,{timeout:60000});
+  const modelState=await page.evaluate(()=>window.__bmTest.getState());
+  if(modelState.modelCount<6||new Set(modelState.modelTypes).size!==3||modelState.modelAnimations.some(n=>n<9))throw new Error("3D character models or animation clips did not load: "+JSON.stringify(modelState));
   const canvas=page.locator("#view canvas");
   const size=await canvas.evaluate(n=>({w:n.width,h:n.height}));
   if(size.w<100||size.h<100)throw new Error("3D canvas size invalid");
