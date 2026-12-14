@@ -153,7 +153,8 @@ if (existsSync("survival/index.html")) {
     const closeStart = remainder.indexOf("</script>", openEnd);
     if (openEnd < 0 || closeStart < 0) break;
     const source = remainder.slice(openEnd + 1, closeStart).trim();
-    if (source) scripts.push(source);
+    const scriptTag = remainder.slice(start, openEnd);
+    if (source && !scriptTag.includes('type="importmap"')) scripts.push(source);
     remainder = remainder.slice(closeStart + 9);
   }
   if (scripts.length === 0) {
