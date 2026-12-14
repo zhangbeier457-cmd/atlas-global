@@ -41,6 +41,17 @@ try {
   movement=await state();
   if(!(movement.x>.2&&movement.z<7.6))throw new Error("Diagonal joystick movement direction failed");
   await page.mouse.up();
+  // Movement must rotate with the camera: when facing +X, forward moves -X.
+  await page.evaluate(()=>{window.__bmTest.setPosition(0,8);window.__bmTest.setYaw(Math.PI/2)});
+  await page.mouse.move(sx0,sy0);await page.mouse.down();await page.mouse.move(sx0,sy0-40,{steps:4});await page.waitForTimeout(420);
+  movement=await state();
+  if(!(movement.x<-.35))throw new Error("Forward movement did not follow the turned camera direction");
+  await page.mouse.up();
+  await page.evaluate(()=>{window.__bmTest.setPosition(0,8);window.__bmTest.setYaw(Math.PI/2)});
+  await page.mouse.move(sx0,sy0);await page.mouse.down();await page.mouse.move(sx0+40,sy0,{steps:4});await page.waitForTimeout(420);
+  movement=await state();
+  if(!(movement.z<7.6))throw new Error("Right strafe did not follow the turned camera direction");
+  await page.mouse.up();
   await page.evaluate(()=>{window.__bmTest.setPosition(0,8);window.__bmTest.setYaw(0)});
   await page.mouse.move(sx0,sy0);await page.mouse.down();await page.mouse.move(sx0+35,sy0,{steps:3});await page.mouse.up();
   await page.waitForTimeout(150);
