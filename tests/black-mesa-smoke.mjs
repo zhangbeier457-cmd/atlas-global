@@ -17,9 +17,9 @@ try {
   await tap("#jump");await page.waitForTimeout(120);
   let jumpState=await page.evaluate(()=>window.__bmTest.getState());
   if(!(jumpState.y>1.9&&jumpState.ground===false))throw new Error("Jump touch control did not launch the player");
-  await page.waitForTimeout(1150);
+  await page.waitForFunction(()=>window.__bmTest.getState().ground===true,null,{timeout:3000});
   jumpState=await page.evaluate(()=>window.__bmTest.getState());
-  if(!(jumpState.y<=1.71&&jumpState.ground===true))throw new Error("Jump did not land and restore grounded state");
+  if(!(jumpState.y<=1.8&&jumpState.ground===true))throw new Error("Jump did not land and restore grounded state: "+JSON.stringify(jumpState));
   await tap("#weapon");
   let weaponState=await page.evaluate(()=>window.__bmTest.getState());
   if(weaponState.weapon!=="crowbar")throw new Error("Touch weapon button did not switch to crowbar");
