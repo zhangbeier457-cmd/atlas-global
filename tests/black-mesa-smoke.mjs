@@ -18,9 +18,12 @@ try {
   if(before===after)throw new Error("Fire control did not consume ammunition");
   const stick=await page.locator("#stick").boundingBox();
   if(!stick)throw new Error("Touch joystick missing");
-  await page.locator("#stick").dispatchEvent("pointerdown",{pointerId:2,pointerType:"touch",clientX:stick.x+stick.width/2,clientY:stick.y+stick.height/2});
-  await page.locator("#stick").dispatchEvent("pointermove",{pointerId:2,pointerType:"touch",clientX:stick.x+stick.width/2+25,clientY:stick.y+stick.height/2});
-  await page.locator("#stick").dispatchEvent("pointerup",{pointerId:2,pointerType:"touch",clientX:stick.x+stick.width/2+25,clientY:stick.y+stick.height/2});
+  const sx=stick.x+stick.width/2, sy=stick.y+stick.height/2;
+  await page.mouse.move(sx,sy);
+  await page.mouse.down();
+  await page.mouse.move(sx+25,sy,{steps:3});
+  await page.waitForTimeout(150);
+  await page.mouse.up();
   if(errors.length)throw new Error("Browser errors: "+errors.join(" | "));
   console.log("PASS: Black Mesa scene rendered; start, fire/ammo, and touch joystick passed.");
 } finally { await browser.close(); }
