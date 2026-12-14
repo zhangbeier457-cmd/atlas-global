@@ -30,6 +30,20 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Download free rigged zombie character assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p black-mesa/assets/characters/high-detail
+          base="https://vinish-models.pages.dev/zombies"
+          for model in zombie-walker zombie-runner zombie-soldier zombie-rotten; do
+            curl --fail --silent --show-error --location --retry 3 --retry-delay 2 \
+              "$base/$model.glb" \
+              --output "black-mesa/assets/characters/high-detail/$model.glb"
+            test "$(wc -c < "black-mesa/assets/characters/high-detail/$model.glb")" -gt 1000000
+            echo "Downloaded $model.glb"
+          done
+
       - name: Validate site before deployment
         run: node scripts/validate-site.mjs
 
