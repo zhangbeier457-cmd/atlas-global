@@ -204,7 +204,7 @@ async function loadZombieModels(){
   const library={basic:loaded[0],chubby:loaded[1],ribcage:loaded[2]};let variantIndex=0;
   for(const e of enemies){
    if(e.boss)continue;
-   const key=e.fast?(variantIndex%2?'ribcage':'basic'):(variantIndex%2?'chubby':'basic');variantIndex++;
+   const key=['basic','chubby','ribcage'][variantIndex%3];variantIndex++;
    const source=library[key],model=cloneSkeleton(source.scene);
    model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model),height=Math.max(.1,bounds.max.y-bounds.min.y);
    const scale=(e.fast?1.78:1.72)/height;model.scale.setScalar(scale);model.position.y=-bounds.min.y*scale;
