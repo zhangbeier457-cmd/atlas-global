@@ -205,7 +205,6 @@ async function loadZombieModels(){
   const sources=[
    {key:'walker',url:'https://vinish-models.pages.dev/zombies/zombie-walker.glb'},
    {key:'runner',url:'https://vinish-models.pages.dev/zombies/zombie-runner.glb'},
-   {key:'brute',url:'https://vinish-models.pages.dev/zombies/zombie-brute.glb'},
    {key:'soldier',url:'https://vinish-models.pages.dev/zombies/zombie-soldier.glb'},
    {key:'rotten',url:'https://vinish-models.pages.dev/zombies/zombie-rotten.glb'}
   ];
@@ -214,12 +213,12 @@ async function loadZombieModels(){
   let variantIndex=0;
   for(const e of enemies){
    if(e.boss)continue;
-   const key=e.boss?'brute':e.fast?'runner':['walker','soldier','rotten'][variantIndex%3];
+   const key=e.fast?'runner':['walker','soldier','rotten'][variantIndex%3];
    variantIndex++;
    const source=library[key],model=cloneSkeleton(source.scene);
    model.updateMatrixWorld(true);
    const bounds=new THREE.Box3().setFromObject(model),height=Math.max(.1,bounds.max.y-bounds.min.y);
-   const targetHeight=key==='brute'?2.02:(e.fast?1.72:1.78);
+   const targetHeight=e.fast?1.72:1.78;
    const scale=targetHeight/height;
    model.scale.setScalar(scale);
    model.position.y=-bounds.min.y*scale;
