@@ -23,6 +23,28 @@ try {
   await page.mouse.move(sx,sy);await page.mouse.down();await page.mouse.move(sx+25,sy,{steps:3});await page.waitForTimeout(150);await page.mouse.up();
   const state=()=>page.evaluate(()=>window.__bmTest.getState());
   const api=()=>page.evaluate(()=>({blocked:window.__bmTest.isBlocked(10,0),floorOpen:!window.__bmTest.isBlocked(0,0)}));
+  // Verify forward/reverse joystick direction, diagonal normalization and release reset.
+  await page.evaluate(()=>{window.__bmTest.setPosition(0,8);window.__bmTest.setYaw(0)});
+  const sx0=stick.x+stick.width/2,sy0=stick.y+stick.height/2;
+  await page.mouse.move(sx0,sy0);await page.mouse.down();await page.mouse.move(sx0,sy0-40,{steps:4});await page.waitForTimeout(420);
+  let movement=await state();
+  if(!(movement.z<7.2))throw new Error("Forward joystick input did not move the player forward");
+  await page.mouse.move(sx0,sy0+40,{steps:4});await page.waitForTimeout(350);
+  movement=await state();
+  if(!(movement.z>7.2))throw new Error("Reverse joystick input did not move the player backward");
+  await page.mouse.up();await page.waitForTimeout(180);
+  movement=await state();
+  if(Math.abs(movement.moveX)>.01||Math.abs(movement.moveY)>.01)throw new Error("Joystick did not reset after pointer release");
+  await page.evaluate(()=>{window.__bmTest.setPosition(0,8);window.__bmTest.setYaw(0)});
+  await page.mouse.move(sx0,sy0);await page.mouse.down();await page.mouse.move(sx0+40,sy0-40,{steps:4});await page.waitForTimeout(350);
+  movement=await state();
+  if(!(movement.x>.2&&movement.z<7.6))throw new Error("Diagonal joystick movement direction failed");
+  await page.mouse.up();
+  await page.evaluate(()=>{window.__bmTest.setPosition(0,8);window.__bmTest.setYaw(0)});
+  await page.mouse.move(sx0,sy0);await page.mouse.down();await page.mouse.move(sx0+35,sy0,{steps:3});await page.mouse.up();
+  await page.waitForTimeout(150);
+  movement=await state();
+  if(Math.abs(movement.moveX)>.01||Math.abs(movement.moveY)>.01)throw new Error("Joystick remained stuck after a short tap");
   const collision=await api();
   if(collision.blocked!==true||collision.floorOpen!==true)throw new Error("Wall/floor collision test failed");
   await page.evaluate(()=>window.__bmTest.setStats({hp:50,ammo:12,reserve:48}));
