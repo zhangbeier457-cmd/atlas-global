@@ -187,7 +187,8 @@ makeEnemy(-4,-1);makeEnemy(4,3,true);makeEnemy(-4,12);makeEnemy(4,-7,true);makeE
 const gltfLoader=GLTFLoader?new GLTFLoader():null;
 function playEnemyAnimation(e,name,lock=0){
  if(!e.mixer||!e.actions)return;
- const aliases={HitReact:'Hit',Punch:'Attack',Run_Attack:'Attack',Idle_Attack:'Attack'};\n const action=e.actions[name]||e.actions[aliases[name]]||e.actions.Idle||Object.values(e.actions)[0];
+ const aliases={HitReact:'Hit',Punch:'Attack',Run_Attack:'Attack',Idle_Attack:'Attack'};
+ const action=e.actions[name]||e.actions[aliases[name]]||e.actions.Idle||Object.values(e.actions)[0];
  if(!action)return;
  const actual=action.getClip().name;
  if(e.currentActionName===actual){if(lock>0)e.actionLock=Math.max(e.actionLock||0,lock);return}
