@@ -64,7 +64,12 @@ try {
   await page.evaluate(()=>window.__bmTest.setPosition(25,10));
   await page.locator("#use").click();
   current=await state();
-  if(!current.ending)throw new Error("Extraction ending did not trigger");
+  if(current.ending)throw new Error("Extraction bypassed the final boss");
+  if(!current.bossAlive)throw new Error("Final-area boss did not spawn");
+  await page.evaluate(()=>window.__bmTest.clearBoss());
+  await page.locator("#use").click();
+  current=await state();
+  if(!current.ending)throw new Error("Extraction ending did not trigger after boss defeat");
   if(errors.length)throw new Error("Browser errors: "+errors.join(" | "));
-  console.log("PASS: WebGL scene, start, touch controls, firing, collisions, health/ammo pickups, door locks, power objective, checkpoint reload and extraction ending.");
+  console.log("PASS: WebGL scene, start, touch controls, firing, collisions, health/ammo pickups, door locks, power objective, checkpoint reload, boss gate and extraction ending.");
 } finally { await browser.close(); }
