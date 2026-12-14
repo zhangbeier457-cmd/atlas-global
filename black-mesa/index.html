@@ -35,20 +35,20 @@ scene.add(new THREE.HemisphereLight(0xc7d7e0,0x26313a,2.0));
 const sun=new THREE.DirectionalLight(0xffe0bd,2.1);sun.position.set(-12,22,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 const mats={floor:new THREE.MeshStandardMaterial({color:0x59636a,roughness:.95}),wall:new THREE.MeshStandardMaterial({color:0x879198,roughness:.9}),dark:new THREE.MeshStandardMaterial({color:0x29343c,roughness:.8}),metal:new THREE.MeshStandardMaterial({color:0x65747c,metalness:.72,roughness:.4}),yellow:new THREE.MeshStandardMaterial({color:0xd0a23d,roughness:.75}),red:new THREE.MeshStandardMaterial({color:0x9f352b,roughness:.7}),glass:new THREE.MeshStandardMaterial({color:0x6cabb5,metalness:.3,roughness:.2,transparent:true,opacity:.45}),green:new THREE.MeshStandardMaterial({color:0x438d70,roughness:.8})};
 const boxGeo=new THREE.BoxGeometry(1,1,1);
-function cube(x,y,z,sx,sy,sz,mat,solid=true){const m=new THREE.Mesh(boxGeo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(solid)colliders.push(new THREE.Box3().setFromObject(m));return m}
+function cube(x,y,z,sx,sy,sz,mat,solid=true){const m=new THREE.Mesh(boxGeo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(solid){m.userData.collider=new THREE.Box3().setFromObject(m);colliders.push(m.userData.collider)}return m}
 const colliders=[];const enemies=[];const interactables=[];const bullets=[];const decor=[];
-cube(0,-.3,0,72,.6,72,mats.floor);
+cube(0,-.3,0,72,.6,72,mats.floor,false);
 for(let x=-36;x<=36;x+=12){cube(x,5,-36,12,10,1,mats.wall);cube(x,5,36,12,10,1,mats.wall)}
 for(let z=-24;z<=24;z+=12){cube(-36,5,z,1,10,12,mats.wall);cube(36,5,z,1,10,12,mats.wall)}
 // Main corridors and rooms
 cube(-10,4,0,1,8,48,mats.wall);cube(10,4,-7,1,8,26,mats.wall);cube(10,4,22,1,8,14,mats.wall);
-cube(0,4,-13,20,8,1,mats.wall);cube(-21,4,12,30,8,1,mats.wall);cube(20,4,10,30,8,1,mats.wall);
+cube(-6,4,-13,8,8,1,mats.wall);cube(6,4,-13,8,8,1,mats.wall);cube(-21,4,12,30,8,1,mats.wall);cube(20,4,10,30,8,1,mats.wall);
 cube(0,8,0,70,.5,70,mats.dark,false);
 for(let z=-28;z<=28;z+=8){cube(-4,7.65,z,.3,.18,.3,mats.yellow,false);cube(4,7.65,z,.3,.18,.3,mats.yellow,false)}
 function crate(x,z){cube(x,.8,z,1.6,1.6,1.6,mats.yellow);cube(x,1.62,z,1.7,.12,1.7,mats.dark,false)}
 crate(-5,5);crate(5,-5);crate(15,17);crate(-23,-16);
-function door(x,z,label){const d=cube(x,2.1,z,3.3,4.2,.35,mats.metal);d.userData.open=false;interactables.push({mesh:d,label,kind:'door',activate:()=>{if(!d.userData.open){d.visible=false;d.userData.open=true;toast(label+' 已解锁');}else toast(label+' 已打开')}});return d}
-door(0,-12,'实验室隔离门');door(20,0,'控制室安全门');
+function door(x,z,label){const d=cube(x,2.1,z,3.3,4.2,.35,mats.metal);d.userData.open=false;interactables.push({mesh:d,label,kind:'door',activate:()=>{if(!d.userData.open){d.visible=false;d.userData.open=true;const ci=colliders.indexOf(d.userData.collider);if(ci>=0)colliders.splice(ci,1);toast(label+' 已解锁');}else toast(label+' 已打开')}});return d}
+door(0,-13,'实验室隔离门');door(20,0,'控制室安全门');
 const consoleMesh=cube(4,1.1,-20,1.2,2.2,.8,mats.green);interactables.push({mesh:consoleMesh,label:'备用电源控制台',kind:'console',activate:()=>{if(!window.__power){window.__power=true;$('objective').textContent='任务：前往撤离通道';toast('备用电源恢复！安全门已解锁');const doorObj=interactables.find(o=>o.label==='控制室安全门');if(doorObj)doorObj.mesh.visible=false;}else toast('电源系统运行正常')}})
 function lamp(x,z){const p=new THREE.PointLight(0xffd69a,18,12,2);p.position.set(x,6.7,z);scene.add(p);cube(x,7.65,z,.6,.12,.6,mats.yellow,false)}
 for(const p of [[-5,-5],[5,-5],[-5,8],[5,8],[15,-15],[25,15],[-22,20]])lamp(...p);
