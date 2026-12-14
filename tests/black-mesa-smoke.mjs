@@ -17,7 +17,7 @@ try {
   await tap("#jump");await page.waitForTimeout(120);
   let jumpState=await page.evaluate(()=>window.__bmTest.getState());
   if(!(jumpState.y>1.9&&jumpState.ground===false))throw new Error("Jump touch control did not launch the player");
-  await page.waitForFunction(()=>window.__bmTest.getState().ground===true,null,{timeout:3000});
+  await page.waitForTimeout(1400);
   jumpState=await page.evaluate(()=>window.__bmTest.getState());
   if(!(jumpState.y<=1.8&&jumpState.ground===true))throw new Error("Jump did not land and restore grounded state: "+JSON.stringify(jumpState));
   await tap("#weapon");
