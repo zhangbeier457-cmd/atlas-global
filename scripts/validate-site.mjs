@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 
 const required = [
   "index.html",
+  "survival/index.html",
   ".github/workflows/pages.yml",
   ".github/workflows/atlas-agent-check.yml",
   "README.md",
@@ -117,6 +118,54 @@ if (existsSync("index.html")) {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  }
+}
+
+if (existsSync("survival/index.html")) {
+  const html = readFileSync("survival/index.html", "utf8");
+  const checks = [
+    ["survival game HTML document", html.toLowerCase().includes("<!doctype html>")],
+    ["mobile viewport configured", html.includes('name="viewport"')],
+    ["Three.js primary and fallback CDN", html.includes("cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js") && html.includes("unpkg.com/three@0.161.0/build/three.module.js")],
+    ["startup error message handler", html.includes("function ashlandsShowError(message)")],
+    ["start button waits for scene readiness", html.includes("if(window.__ashlandsReady){started=true")],
+    ["articulated limbs initialized before use", html.includes("function buildHumanBody(g,infected=false,runner=false){\\n  // Initialize articulated limb references") && html.includes("g.userData.limbs={};")],
+    ["building and vehicle collision meshes", html.includes("function addSolidCollider(parent,w,d,height=12)") && html.includes("g.userData.collider=addSolidCollider")],
+    ["mobile joystick pointer controls", html.includes("joy.setPointerCapture(e.pointerId)")],
+    ["game animation loop", html.includes("function animate(now)") && html.includes("renderer.render(scene,camera)")],
+  ];
+  for (const [label, passed] of checks) {
+    if (passed) console.log("PASS game " + label);
+    else {
+      console.error("FAIL game " + label);
+      failed = true;
+    }
+  }
+
+  const scripts = [];
+  let remainder = html;
+  while (remainder.includes("<script")) {
+    const start = remainder.indexOf("<script");
+    const openEnd = remainder.indexOf(">", start);
+    const closeStart = remainder.indexOf("</script>", openEnd);
+    if (openEnd < 0 || closeStart < 0) break;
+    const source = remainder.slice(openEnd + 1, closeStart).trim();
+    if (source) scripts.push(source);
+    remainder = remainder.slice(closeStart + 9);
+  }
+  if (scripts.length === 0) {
+    console.error("FAIL game JavaScript scripts found");
+    failed = true;
+  } else {
+    scripts.forEach((source, index) => {
+      const result = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: source, encoding: "utf8" });
+      if (result.status === 0) console.log("PASS game JavaScript syntax #" + (index + 1));
+      else {
+        console.error("FAIL game JavaScript syntax #" + (index + 1));
+        console.error(result.stderr || result.stdout);
+        failed = true;
+      }
+    });
   }
 }
 
