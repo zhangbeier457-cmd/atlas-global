@@ -6,6 +6,8 @@ import { spawnSync } from "node:child_process";
 const required = [
   "index.html",
   "survival/index.html",
+  "black-mesa/index.html",
+  "tests/black-mesa-smoke.mjs",
   ".github/workflows/pages.yml",
   ".github/workflows/atlas-agent-check.yml",
   "README.md",
@@ -171,6 +173,42 @@ if (existsSync("survival/index.html")) {
       }
     });
   }
+}
+
+
+if (existsSync("black-mesa/index.html")) {
+  const html = readFileSync("black-mesa/index.html", "utf8");
+  const checks = [
+    ["Black Mesa HTML document", html.toLowerCase().includes("<!doctype html>")],
+    ["mobile viewport and touch layout", html.includes("user-scalable=no") && html.includes('id="stick"')],
+    ["Three.js CDN fallback", html.includes("cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js") && html.includes("unpkg.com/three@0.161.0/build/three.module.js")],
+    ["startup readiness gate", html.includes("window.__blackMesaReady=true")],
+    ["touch fire, reload, jump and interaction controls", ["id=\"fire\"","id=\"reload\"","id=\"jump\"","id=\"use\""].every(x => html.includes(x))],
+    ["mobile joystick pointer controls", html.includes("setPointerCapture(stickId)")],
+    ["combat and ammo logic", html.includes("function shoot()") && html.includes("player.ammo--")],
+    ["collision and enemy update loop", html.includes("function blocked(x,z)") && html.includes("function update(dt,t)")],
+    ["original game content disclaimer", html.includes("不包含 Valve 原版游戏素材")]
+  ];
+  for (const [label, passed] of checks) {
+    if (passed) console.log("PASS Black Mesa " + label);
+    else { console.error("FAIL Black Mesa " + label); failed = true; }
+  }
+  const scripts = [];
+  let remainder = html;
+  while (remainder.includes("<script")) {
+    const start = remainder.indexOf("<script");
+    const openEnd = remainder.indexOf(">", start);
+    const closeStart = remainder.indexOf("</script>", openEnd);
+    if (openEnd < 0 || closeStart < 0) break;
+    const source = remainder.slice(openEnd + 1, closeStart).trim();
+    if (source) scripts.push(source);
+    remainder = remainder.slice(closeStart + 9);
+  }
+  scripts.forEach((source, index) => {
+    const result = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: source, encoding: "utf8" });
+    if (result.status === 0) console.log("PASS Black Mesa JavaScript syntax #" + (index + 1));
+    else { console.error("FAIL Black Mesa JavaScript syntax #" + (index + 1)); console.error(result.stderr || result.stdout); failed = true; }
+  });
 }
 
 if (failed) {
