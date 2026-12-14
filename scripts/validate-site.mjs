@@ -192,6 +192,7 @@ if (existsSync("black-mesa/index.html")) {
     ["animated zombie GLTF assets", html.includes("loadZombieModels") && html.includes("Zombie_Basic.gltf") && html.includes("Zombie_Chubby.gltf") && html.includes("Zombie_Ribcage.gltf")],
     ["environment GLTF assets", html.includes("loadEnvironmentModels") && html.includes("Vehicle_Pickup_Armored.gltf") && html.includes("Container_Green.gltf")],
     ["enemy animation state machine", html.includes("function playEnemyAnimation") && html.includes("new THREE.AnimationMixer(model)")],
+     ["infected character surface details and adaptive mobile rendering", html.includes("addInfection") && html.includes("addWound") && html.includes("navigator.deviceMemory") && html.includes("PCFSoftShadowMap")],
   ];
   for (const [label, passed] of checks) {
     if (passed) console.log("PASS Black Mesa " + label);
