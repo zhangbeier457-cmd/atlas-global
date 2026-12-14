@@ -78,6 +78,8 @@ function makeHead(parent,skin,hair,infected=false){
   else {ellipsoid(parent,0,2.30,.235,.09,.025,.025,mat(0x805b4a),8);ellipsoid(parent,0,2.19,.22,.105,.018,.018,mat(0x59443b),8)}
 }
 function buildHumanBody(g,infected=false,runner=false){
+  // Initialize articulated limb references before creating arm and leg groups.
+  g.userData.limbs={};
   const skin=infected?mat(runner?0x9a9b79:0x727e61):mat(0xb98c6d);
   const skinDark=infected?mat(0x4d5948):mat(0x8d6652);
   const jacket=infected?mat(runner?0x62504a:0x514b3e):mat(0x465b55);
