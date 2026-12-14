@@ -30,7 +30,7 @@ try {
   await page.locator("#use").click();
   let current=await state();
   if(current.hp!==85)throw new Error("Health pickup did not restore 35 HP");
-  await page.evaluate(()=>window.__bmTest.setPosition(4,18));
+  await page.evaluate(()=>window.__bmTest.setPosition(-7,24));
   await page.locator("#use").click();
   current=await state();
   if(current.reserve!==72)throw new Error("Ammo pickup did not add reserve ammunition");
