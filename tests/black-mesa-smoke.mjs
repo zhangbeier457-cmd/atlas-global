@@ -104,7 +104,7 @@ try {
   if(current.weapon!=="shotgun")throw new Error("Weapon switch did not select the shotgun");
   const shotgunBefore=current.shotgunAmmo;
   await page.locator("#fire").dispatchEvent("pointerdown",{pointerId:2,pointerType:"touch",clientX:340,clientY:740});
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(1000);
   await page.locator("#fire").dispatchEvent("pointerup",{pointerId:2,pointerType:"touch",clientX:340,clientY:740});
   current=await state();
   if(current.shotgunAmmo!==shotgunBefore-1)throw new Error("Shotgun did not consume a shell");
