@@ -47,9 +47,9 @@ cube(0,8,0,70,.5,70,mats.dark,false);
 for(let z=-28;z<=28;z+=8){cube(-4,7.65,z,.3,.18,.3,mats.yellow,false);cube(4,7.65,z,.3,.18,.3,mats.yellow,false)}
 function crate(x,z){cube(x,.8,z,1.6,1.6,1.6,mats.yellow);cube(x,1.62,z,1.7,.12,1.7,mats.dark,false)}
 crate(-5,5);crate(5,-5);crate(15,17);crate(-23,-16);
-function door(x,z,label){const d=cube(x,2.1,z,3.3,4.2,.35,mats.metal);d.userData.open=false;interactables.push({mesh:d,label,kind:'door',activate:()=>{if(!d.userData.open){d.visible=false;d.userData.open=true;const ci=colliders.indexOf(d.userData.collider);if(ci>=0)colliders.splice(ci,1);toast(label+' 已解锁');}else toast(label+' 已打开')}});return d}
-door(0,-13,'实验室隔离门');door(20,0,'控制室安全门');
-const consoleMesh=cube(4,1.1,-20,1.2,2.2,.8,mats.green);interactables.push({mesh:consoleMesh,label:'备用电源控制台',kind:'console',activate:()=>{if(!window.__power){window.__power=true;$('objective').textContent='任务：前往撤离通道';toast('备用电源恢复！安全门已解锁');const doorObj=interactables.find(o=>o.label==='控制室安全门');if(doorObj)doorObj.mesh.visible=false;}else toast('电源系统运行正常')}})
+function door(x,z,label){const d=cube(x,2.1,z,3.3,4.2,.35,mats.metal);d.userData.open=false;interactables.push({mesh:d,label,kind:'door',activate:()=>{if(label==='控制室安全门'&&!window.__power){toast('需要先恢复备用电源');return}if(!d.userData.open){d.visible=false;d.userData.open=true;const ci=colliders.indexOf(d.userData.collider);if(ci>=0)colliders.splice(ci,1);toast(label+' 已打开');}else toast(label+' 已打开')}});return d}
+door(0,-13,'实验室隔离门');door(20,10,'控制室安全门');
+const consoleMesh=cube(4,1.1,-20,1.2,2.2,.8,mats.green);interactables.push({mesh:consoleMesh,label:'备用电源控制台',kind:'console',activate:()=>{if(!window.__power){window.__power=true;$('objective').textContent='任务：前往撤离通道';toast('备用电源恢复！安全门已解锁');const doorObj=interactables.find(o=>o.label==='控制室安全门');if(doorObj)doorObj.unlocked=true;}else toast('电源系统运行正常')}})
 function lamp(x,z){const p=new THREE.PointLight(0xffd69a,18,12,2);p.position.set(x,6.7,z);scene.add(p);cube(x,7.65,z,.6,.12,.6,mats.yellow,false)}
 for(const p of [[-5,-5],[5,-5],[-5,8],[5,8],[15,-15],[25,15],[-22,20]])lamp(...p);
 for(let i=0;i<22;i++){const x=(Math.random()-.5)*62,z=(Math.random()-.5)*62;const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,.8,6),mats.dark);body.position.y=.4;g.add(body);scene.add(g);decor.push(g)}
