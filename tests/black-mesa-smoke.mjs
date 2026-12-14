@@ -34,6 +34,23 @@ try {
   await page.locator("#use").click();
   current=await state();
   if(current.reserve!==72)throw new Error("Ammo pickup did not add reserve ammunition");
+  // Acquire and exercise the new shotgun and melee weapon cycle.
+  await page.evaluate(()=>window.__bmTest.setPosition(-4,-18));
+  await page.locator("#use").click();
+  current=await state();
+  if(!current.owned.includes("shotgun")||current.shotgunAmmo!==6)throw new Error("Shotgun rack did not unlock the weapon");
+  await page.locator("#weapon").click();
+  current=await state();
+  if(current.weapon!=="shotgun")throw new Error("Weapon switch did not select the shotgun");
+  const shotgunBefore=current.shotgunAmmo;
+  await page.locator("#fire").dispatchEvent("pointerdown",{pointerId:2,pointerType:"touch",clientX:340,clientY:740});
+  await page.waitForTimeout(650);
+  await page.locator("#fire").dispatchEvent("pointerup",{pointerId:2,pointerType:"touch",clientX:340,clientY:740});
+  current=await state();
+  if(current.shotgunAmmo!==shotgunBefore-1)throw new Error("Shotgun did not consume a shell");
+  await page.locator("#weapon").click();
+  current=await state();
+  if(current.weapon!=="crowbar")throw new Error("Weapon cycle did not reach the melee weapon");
   // Open the first security door.
   await page.evaluate(()=>window.__bmTest.setPosition(0,-11.5));
   await page.locator("#use").click();
