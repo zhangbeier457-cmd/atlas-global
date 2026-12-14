@@ -17,7 +17,7 @@
  <div class="bottom"><div id="stick" class="stick"><div id="nub" class="nub"></div></div><div class="actions"><button id="reload" class="act">换弹</button><button id="weapon" class="act">切枪</button><button id="fire" class="act fire">射击</button><button id="jump" class="act">跳跃</button><button id="use" class="act">互动</button></div></div>
 </div>
 <div id="cross"></div><div id="hint">清理走廊并打开实验室隔离门</div><div class="weapon-label" id="weaponLabel">9MM 手枪 · MARK II</div><div id="damage"></div><div id="toast"></div><div id="ending"><div class="box"><div class="eyebrow">BLACK MESA · CHAPTER 01</div><h1 id="endingTitle">任务完成</h1><p id="endingText">你已抵达撤离区。</p><button class="primary" onclick="location.reload()">重新开始任务</button></div></div>
-<div id="start"><div class="box"><div class="eyebrow">BLACK MESA · FAN-MADE FPS</div><h1>失控实验</h1><p>研究设施发生灾难性事故。穿过封锁区，恢复备用电源，并在撤离通道打开前活下来。</p><p>手机：左侧摇杆移动，拖动屏幕右侧转向；右侧按钮射击、跳跃、换弹和互动。</p><button class="primary" id="startBtn">进入研究设施</button><div class="status" id="bootStatus">正在初始化 3D 场景…</div><p class="small">原创独立作品，使用程序生成场景与角色，不包含 Valve 原版游戏素材。</p></div></div>
+<div id="start"><div class="box"><div class="eyebrow">BLACK MESA · FAN-MADE FPS</div><h1>失控实验</h1><p>研究设施发生灾难性事故。穿过封锁区，恢复备用电源，并在撤离通道打开前活下来。</p><p>手机：左侧摇杆移动，拖动屏幕右侧转向；右侧按钮射击、跳跃、换弹和互动。</p><button class="primary" id="startBtn">进入研究设施</button><div class="status" id="bootStatus">正在初始化 3D 场景…</div><p class="small">原创独立作品，不包含 Valve 原版游戏素材。丧尸模型：vinish.dev，CC BY 4.0（已修改并整合）。</p></div></div>
 <div id="fatal"><div class="box"><h2>启动失败</h2><p id="fatalText"></p><button class="primary" onclick="location.reload()">重新加载</button></div></div>
 <script>
 window.addEventListener('error',e=>{const n=document.getElementById('fatal');if(n){n.style.display='flex';document.getElementById('fatalText').textContent=e.message||'脚本运行错误';}});
@@ -187,12 +187,12 @@ makeEnemy(-4,-1);makeEnemy(4,3,true);makeEnemy(-4,12);makeEnemy(4,-7,true);makeE
 const gltfLoader=GLTFLoader?new GLTFLoader():null;
 function playEnemyAnimation(e,name,lock=0){
  if(!e.mixer||!e.actions)return;
- const action=e.actions[name]||e.actions.Idle||Object.values(e.actions)[0];
+ const aliases={HitReact:'Hit',Punch:'Attack',Run_Attack:'Attack',Idle_Attack:'Attack'};\n const action=e.actions[name]||e.actions[aliases[name]]||e.actions.Idle||Object.values(e.actions)[0];
  if(!action)return;
  const actual=action.getClip().name;
  if(e.currentActionName===actual){if(lock>0)e.actionLock=Math.max(e.actionLock||0,lock);return}
  if(e.currentAction)e.currentAction.fadeOut(.13);
- const oneShot=['Death','HitReact','Punch','Idle_Attack','Run_Attack'].includes(actual);
+ const oneShot=['Death','HitReact','Hit','Punch','Attack','Bite','Scream','Idle_Attack','Run_Attack'].includes(actual);
  action.reset();action.enabled=true;action.setEffectiveTimeScale(1);action.setEffectiveWeight(1);
  action.setLoop(oneShot?THREE.LoopOnce:THREE.LoopRepeat,oneShot?1:Infinity);action.clampWhenFinished=oneShot;
  action.fadeIn(.13).play();e.currentAction=action;e.currentActionName=actual;e.actionLock=lock||(oneShot?action.getClip().duration*.8:0);
@@ -200,38 +200,47 @@ function playEnemyAnimation(e,name,lock=0){
 async function loadZombieModels(){
  if(!gltfLoader||!cloneSkeleton){zombieModelError='GLTFLoader unavailable';return}
  try{
-  const files=['Zombie_Basic.gltf','Zombie_Chubby.gltf','Zombie_Ribcage.gltf'];
-  const loaded=await Promise.all(files.map(name=>gltfLoader.loadAsync('assets/characters/'+name)));
-  const library={basic:loaded[0],chubby:loaded[1],ribcage:loaded[2]};let variantIndex=0;
+  // Higher-detail, fully rigged CC BY 4.0 characters by vinish.dev.
+  // Load a small set once, then skeleton-clone for the six active enemies.
+  const sources=[
+   {key:'walker',url:'https://vinish-models.pages.dev/zombies/zombie-walker.glb'},
+   {key:'runner',url:'https://vinish-models.pages.dev/zombies/zombie-runner.glb'},
+   {key:'brute',url:'https://vinish-models.pages.dev/zombies/zombie-brute.glb'},
+   {key:'soldier',url:'https://vinish-models.pages.dev/zombies/zombie-soldier.glb'},
+   {key:'rotten',url:'https://vinish-models.pages.dev/zombies/zombie-rotten.glb'}
+  ];
+  const loaded=await Promise.all(sources.map(x=>gltfLoader.loadAsync(x.url)));
+  const library=Object.fromEntries(sources.map((x,i)=>[x.key,loaded[i]]));
+  let variantIndex=0;
   for(const e of enemies){
    if(e.boss)continue;
-   const key=['basic','chubby','ribcage'][variantIndex%3];variantIndex++;
+   const key=e.boss?'brute':e.fast?'runner':['walker','soldier','rotten'][variantIndex%3];
+   variantIndex++;
    const source=library[key],model=cloneSkeleton(source.scene);
-   model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model),height=Math.max(.1,bounds.max.y-bounds.min.y);
-   const scale=(e.fast?1.78:1.72)/height;model.scale.setScalar(scale);model.position.y=-bounds.min.y*scale;
-   const detailMat=new THREE.MeshStandardMaterial({color:0x6e9a42,emissive:0x234b16,emissiveIntensity:1.35,roughness:.42,metalness:.05});
-   const woundMat=new THREE.MeshStandardMaterial({color:0x321b19,roughness:.96});
-   const detailMeshes=[];
-   const width=bounds.max.x-bounds.min.x,depth=bounds.max.z-bounds.min.z,centerZ=(bounds.max.z+bounds.min.z)*.5;
-   const addInfection=(x,y,z,r)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),detailMat);m.position.set(x,y,z);m.scale.set(1,.78,.58);m.castShadow=false;m.receiveShadow=false;model.add(m);detailMeshes.push(m)};
-   const addWound=(x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),woundMat);m.position.set(x,y,z);m.scale.set(rx,ry,rz);m.castShadow=false;m.receiveShadow=false;model.add(m);detailMeshes.push(m)};
-   // Layered infection growths and healed-over wounds add close-range surface detail.
-   for(const face of [-1,1]){
-    addInfection(-width*.12,bounds.min.y+height*.59,centerZ+face*depth*.34,height*.032);
-    addInfection(width*.105,bounds.min.y+height*.54,centerZ+face*depth*.36,height*.022);
-    addWound(-width*.15,bounds.min.y+height*.66,centerZ+face*depth*.37,height*.035,height*.052,height*.012);
-    addWound(width*.16,bounds.min.y+height*.48,centerZ+face*depth*.37,height*.045,height*.025,height*.012);
-   }
-   const eyeMat=new THREE.MeshBasicMaterial({color:0xc7f18a});
-   for(const face of [-1,1])for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(height*.012,7,6),eyeMat);eye.position.set(side*width*.045,bounds.min.y+height*.875,centerZ+face*depth*.43);model.add(eye);detailMeshes.push(eye)}
-   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=true;if(o.material&&o.material!==detailMat&&o.material!==woundMat&&o.material!==eyeMat){o.material=o.material.clone();if(o.material.roughness!==undefined)o.material.roughness=Math.min(.98,Math.max(.55,o.material.roughness));}}});
+   model.updateMatrixWorld(true);
+   const bounds=new THREE.Box3().setFromObject(model),height=Math.max(.1,bounds.max.y-bounds.min.y);
+   const targetHeight=key==='brute'?2.02:(e.fast?1.72:1.78);
+   const scale=targetHeight/height;
+   model.scale.setScalar(scale);
+   model.position.y=-bounds.min.y*scale;
+   model.traverse(o=>{
+    if(o.isMesh){
+     o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+     if(o.material){o.material=o.material.clone();if(o.material.roughness!==undefined)o.material.roughness=Math.max(.58,o.material.roughness);}
+    }
+   });
    for(const child of [...e.g.children])e.g.remove(child);
-   e.g.add(model);e.limbs=[];e.model=model;e.modelType=key;e.detailCount=detailMeshes.length;e.mixer=new THREE.AnimationMixer(model);e.actions={};
+   e.g.add(model);e.limbs=[];e.model=model;e.modelType=key;e.detailCount=0;
+   e.mixer=new THREE.AnimationMixer(model);e.actions={};
    for(const clip of source.animations)e.actions[clip.name]=e.mixer.clipAction(clip);
-   e.currentAction=null;e.currentActionName='';e.actionLock=0;e.deadTimer=0;playEnemyAnimation(e,'Idle');
+   e.currentAction=null;e.currentActionName='';e.actionLock=0;e.deadTimer=0;
+   playEnemyAnimation(e,'Idle');
   }
   zombieModelsReady=true;
- }catch(err){zombieModelError=err?.message||String(err);console.warn('Zombie models failed to load',err)}
+ }catch(err){
+  zombieModelError=err?.message||String(err);
+  console.warn('High-detail zombie models failed to load',err);
+ }
 }
 async function loadEnvironmentModels(){
  if(!gltfLoader){environmentModelError='GLTFLoader unavailable';return}
