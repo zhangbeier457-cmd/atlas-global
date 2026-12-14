@@ -26,9 +26,23 @@ button:active{filter:brightness(1.25);transform:scale(.96)}
 <div id="hud"><div class="top"><div class="card stats"><b>幸存者 · Lv.<span id="lv">1</span></b><div>生命 <span id="hpv">100</span></div><div class="bar"><i id="hpb" style="width:100%"></i></div><div>体力 <span id="stv">100</span></div><div class="bar"><i id="stb" class="st" style="width:100%"></i></div><div>饥饿 <span id="foodv">90</span></div><div class="bar"><i id="foodb" class="food" style="width:90%"></i></div><div>口渴 <span id="waterv">80</span></div><div class="bar"><i id="waterb" class="water" style="width:80%"></i></div></div><div class="card" id="loc">第1天 · 08:10<br>松林公路<br>目标：寻找补给</div></div>
 <div class="bottom"><div class="card" id="hint">探索附近建筑，靠近入口后点击互动。</div><div class="controls" id="joystick" aria-label="移动摇杆"><div id="stick"></div></div><div id="actions"><button id="interact">✋<br>互动</button><button id="attack">⚔<br>攻击</button><button id="use">补给</button><button id="bag">背包</button></div></div></div>
 <div id="toast"></div><div id="panel"><div id="panelbody"></div></div>
-<div class="overlay" id="start"><div class="dialog"><h1>余烬之地</h1><div style="font-size:11px;letter-spacing:3px;color:#aab9a8">ASHLANDS · 3D SURVIVAL</div><p>废土已经吞噬城市。进入一片可探索的三维区域，在森林、废弃公路与感染城区之间寻找生存物资。建筑拥有独立外观，丧尸会发现并追逐你。</p><p><b>3D重制版：</b>立体人物、感染者、树木、汽车与建筑；真实透视镜头、阴影、环境光和昼夜氛围。手机左侧拖动摇杆移动，右侧攻击键战斗，靠近目标点击互动。电脑使用 WASD 移动，E互动，空格攻击。</p><button class="primary" id="startbtn" onclick="window.__ashlandsStartRequested=true;document.getElementById('start').style.display='none';window.dispatchEvent(new Event('ashlands-start'))">进入废土</button></div></div>
+<div class="overlay" id="start"><div class="dialog"><h1>余烬之地</h1><div style="font-size:11px;letter-spacing:3px;color:#aab9a8">ASHLANDS · 3D SURVIVAL</div><p>废土已经吞噬城市。进入一片可探索的三维区域，在森林、废弃公路与感染城区之间寻找生存物资。建筑拥有独立外观，丧尸会发现并追逐你。</p><p><b>3D重制版：</b>立体人物、感染者、树木、汽车与建筑；真实透视镜头、阴影、环境光和昼夜氛围。手机左侧拖动摇杆移动，右侧攻击键战斗，靠近目标点击互动。电脑使用 WASD 移动，E互动，空格攻击。</p><button class="primary" id="startbtn" onclick="window.__ashlandsStartRequested=true;window.dispatchEvent(new Event('ashlands-start'))">进入废土</button></div></div>
+<script>
+function ashlandsShowError(message){
+ let box=document.getElementById('startup-error');
+ if(!box){box=document.createElement('div');box.id='startup-error';box.style.cssText='position:fixed;z-index:10000;left:12px;right:12px;top:12px;padding:16px;background:#241d19;color:#fff;border:1px solid #d28b55;border-radius:12px;font:14px/1.55 sans-serif;white-space:pre-wrap;';document.body.appendChild(box)}
+ box.textContent='游戏启动失败：'+message+'。请检查网络连接后刷新页面。';
+}
+window.addEventListener('error',e=>ashlandsShowError(e.message||'脚本运行错误'));
+window.addEventListener('unhandledrejection',e=>ashlandsShowError(e.reason?.message||String(e.reason||'模块加载失败')));
+</script>
 <script type="module">
-import * as THREE from 'three';
+let THREE;
+try { THREE=await import('https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js'); }
+catch(firstError) {
+ try { THREE=await import('https://unpkg.com/three@0.161.0/build/three.module.js'); }
+ catch(secondError) { ashlandsShowError('3D引擎加载失败：'+(secondError.message||firstError.message)); throw secondError; }
+}
 const root=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa99a);scene.fog=new THREE.FogExp2(0x89988c,0.008);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);camera.position.set(0,18,22);
@@ -160,7 +174,7 @@ function attack(){if(!started)return;let z=zombies.filter(v=>player.position.dis
 function useItem(){if(bagItems.绷带>0&&hp<100){bagItems.绷带--;hp=Math.min(100,hp+35);toast('使用绷带，生命恢复')}else if(bagItems.罐头>0&&food<95){bagItems.罐头--;food=Math.min(100,food+30);toast('吃下罐头')}else if(bagItems.饮用水>0&&water<95){bagItems.饮用水--;water=Math.min(100,water+35);toast('喝下饮用水')}else toast('没有可用补给或状态良好');updateHud()}
 function inventory(){let rows=Object.entries(bagItems).map(([k,v])=>'<div class="item"><span>'+k+'</span><b>'+v+'</b></div>').join('');openPanel('背包 · 制作', '<p>负重 '+load()+'/30 · 等级 '+level+' · 经验 '+xp+'/100</p>'+rows+'<h2 style="margin-top:18px">简易制作</h2><button id="bandage">制作绷带（布料×2）</button><button id="axe">制作斧头（木材×2 + 废铁×1）</button>');document.querySelector('#bandage').onclick=()=>{if((bagItems.布料||0)>=2){bagItems.布料-=2;bagItems.绷带++;toast('绷带制作完成');inventory()}else toast('布料不足')};document.querySelector('#axe').onclick=()=>{if((bagItems.木材||0)>=2&&(bagItems.废铁||0)>=1){bagItems.木材-=2;bagItems.废铁--;bagItems.斧头=(bagItems.斧头||0)+1;toast('斧头制作完成');inventory()}else toast('材料不足')}}
 document.querySelector('#interact').onclick=interact;document.querySelector('#attack').onclick=attack;document.querySelector('#use').onclick=useItem;document.querySelector('#bag').onclick=inventory;
-window.addEventListener('ashlands-start',()=>{started=true;document.querySelector('#start').style.display='none';hint('目标：前往超市或医院搜集第一批补给。')});
+window.addEventListener('ashlands-start',()=>{window.__ashlandsStartRequested=true;if(window.__ashlandsReady){started=true;document.querySelector('#start').style.display='none';hint('目标：前往超市或医院搜集第一批补给。')}});
 const joy=document.getElementById('joystick'),knob=document.getElementById('stick');let joyPointer=null;function setJoy(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}touch={x:dx/max,z:dy/max};knob.style.left='calc(50% + '+dx+'px)';knob.style.top='calc(50% + '+dy+'px)'}function resetJoy(){joyPointer=null;touch={x:0,z:0};knob.style.left='50%';knob.style.top='50%'}joy.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);setJoy(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();setJoy(e)}});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joy.addEventListener(ev,resetJoy));
 window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.code==='Space'){e.preventDefault();attack()}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function blockedAt(x,z){const radius=.78;const playerBox=new THREE.Box3(new THREE.Vector3(x-radius,.05,z-radius),new THREE.Vector3(x+radius,2.75,z+radius));for(const collider of solidColliders){collider.updateWorldMatrix(true,false);const worldBox=new THREE.Box3().setFromObject(collider);if(playerBox.intersectsBox(worldBox))return true}return false}let animTime=0;let last=performance.now(),moveVec=new THREE.Vector3(),camTarget=new THREE.Vector3();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;if(started&&!dead){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+touch.x;let dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+touch.z;moveVec.set(dx,0,dz);if(moveVec.lengthSq()>0){moveVec.normalize();let speed=load()>24?3.0:4.3;let distance=speed*dt,steps=Math.max(1,Math.ceil(distance/.22)),sx=moveVec.x*distance/steps,sz=moveVec.z*distance/steps;for(let step=0;step<steps;step++){let nx=player.position.x+sx,nz=player.position.z+sz;if(!blockedAt(nx,player.position.z))player.position.x=nx;if(!blockedAt(player.position.x,nz))player.position.z=nz;}player.rotation.y=Math.atan2(moveVec.x,moveVec.z);st=Math.max(0,st-dt*.6);animTime+=dt*speed;let swing=Math.sin(animTime*2.8)*.58;player.userData.limbs['arm-1'].rotation.x=swing*.75;player.userData.limbs.arm1.rotation.x=-swing*.75;player.userData.limbs['leg-1'].rotation.x=-swing;player.userData.limbs.leg1.rotation.x=swing}player.position.x=THREE.MathUtils.clamp(player.position.x,-115,115);player.position.z=THREE.MathUtils.clamp(player.position.z,-115,115);
@@ -169,4 +183,6 @@ let target=new THREE.Vector3(player.position.x,0,player.position.z);camTarget.le
 requestAnimationFrame(animate);
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25))});
 updateHud();
+window.__ashlandsReady=true;
+if(window.__ashlandsStartRequested){started=true;document.querySelector('#start').style.display='none';hint('目标：前往超市或医院搜集第一批补给。')}
 </script></body></html>
