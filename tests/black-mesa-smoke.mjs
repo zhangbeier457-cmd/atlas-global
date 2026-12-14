@@ -2,12 +2,15 @@ import { chromium } from "playwright";
 const browser = await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--ignore-gpu-blocklist","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 try {
   const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-  const errors=[];
+  const errors=[],consoleLogs=[],failedRequests=[];
   page.on("pageerror",e=>errors.push(e.message));
+  page.on("console",m=>{if(m.type()==="error"||m.type()==="warning")consoleLogs.push(m.text())});
+  page.on("requestfailed",r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText}));
   await page.goto("http://127.0.0.1:8765/black-mesa/?smoke=1",{waitUntil:"domcontentloaded",timeout:30000});
   await page.waitForFunction(()=>window.__blackMesaReady===true,null,{timeout:60000});
-  await page.waitForFunction(()=>{const s=window.__bmTest?.getState();return s?.modelsLoaded===true&&s?.environmentModelsLoaded===true},null,{timeout:60000});
+  await page.waitForFunction(()=>{const s=window.__bmTest?.getState();return s?.modelsLoaded===true&&s?.environmentModelsLoaded===true||!!s?.assetError||!!s?.environmentAssetError},null,{timeout:20000});
   const modelState=await page.evaluate(()=>window.__bmTest.getState());
+  if(!modelState.modelsLoaded||!modelState.environmentModelsLoaded)throw new Error("3D asset loading failed: "+JSON.stringify({modelState,errors,consoleLogs,failedRequests}));
   if(modelState.modelCount<6||new Set(modelState.modelTypes).size!==3||modelState.modelAnimations.some(n=>n<9))throw new Error("3D character models or animation clips did not load: "+JSON.stringify(modelState));
   const canvas=page.locator("#view canvas");
   const size=await canvas.evaluate(n=>({w:n.width,h:n.height}));
