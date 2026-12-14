@@ -66,6 +66,44 @@ const exitLight=new THREE.PointLight(0x4cffaa,32,18,2);exitLight.position.set(27
 for(let z=-27;z<=27;z+=9){cube(-9.35,5.9,z,.12,.16,7,mats.yellow,false);cube(9.35,5.9,z,.12,.16,7,mats.yellow,false)}
 for(let z=-25;z<=25;z+=10){cube(-9.42,3.1,z, .08,1.25,2.4,mats.dark,false);cube(9.42,3.1,z,.08,1.25,2.4,mats.dark,false)}
 cube(-4,0.015,0,7,.025,.12,mats.yellow,false);cube(4,0.015,0,7,.025,.12,mats.yellow,false);
+// Industrial facility dressing: service pipes, fluorescent housings and wall control panels.
+const pipeMat=new THREE.MeshStandardMaterial({color:0x66747a,metalness:.68,roughness:.42});
+const pipeBand=new THREE.MeshStandardMaterial({color:0xb17b36,metalness:.35,roughness:.58});
+const lightMat=new THREE.MeshStandardMaterial({color:0xd9e5d8,emissive:0xa7c9b5,emissiveIntensity:1.15,roughness:.35});
+function servicePipe(x,y,z,length,r=.095,mat=pipeMat){
+ const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,length,10),mat);
+ p.rotation.x=Math.PI/2;p.position.set(x,y,z);p.castShadow=true;p.receiveShadow=true;scene.add(p);
+ for(const zz of [z-length*.36,z+length*.36]){
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(r*1.32,r*1.32,.12,10),pipeBand);
+  band.rotation.x=Math.PI/2;band.position.set(x,y,zz);scene.add(band);
+ }
+}
+for(const side of [-1,1]){
+ servicePipe(side*9.42,6.25,0,54,.105);
+ servicePipe(side*9.42,5.92,0,54,.065);
+ for(let z=-24;z<=24;z+=12){
+  cube(side*9.43,2.55,z,.13,1.05,1.45,mats.dark,false);
+  cube(side*9.345,2.78,z-.28,.035,.12,.38,mats.green,false);
+  for(let k=0;k<3;k++){
+   const button=new THREE.Mesh(new THREE.SphereGeometry(.045,7,6),k===1?mats.red:mats.yellow);
+   button.position.set(side*9.33,2.42,z-.35+k*.3);scene.add(button);
+  }
+  cube(side*9.33,2.12,z,.04,.045,1.1,mats.metal,false);
+ }
+}
+for(let z=-28;z<=28;z+=8){
+ for(const x of [-5,5]){
+  cube(x,7.68,z,2.3,.12,1.1,mats.dark,false);
+  cube(x,7.60,z,1.95,.035,.78,lightMat,false);
+  const glowLight=new THREE.PointLight(0xc9e6df,5.5,9,2);
+  glowLight.position.set(x,7.15,z);scene.add(glowLight);
+ }
+ cube(0,7.73,z,.18,.12,.45,mats.yellow,false);
+}
+for(const [x,z] of [[-9.36,-8],[9.36,8],[-9.36,18],[9.36,-18]]){
+ cube(x,4.15,z,.045,.48,1.35,mats.metal,false);
+ cube(x*0.997,4.16,z,.025,.075,1.08,mats.yellow,false);
+}
 for(let i=0;i<22;i++){const x=(Math.random()-.5)*62,z=(Math.random()-.5)*62;const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,.8,6),mats.dark);body.position.y=.4;g.add(body);scene.add(g);decor.push(g)}
 function makeEnemy(x,z,fast=false,boss=false){
  const g=new THREE.Group();g.position.set(x,0,z);
