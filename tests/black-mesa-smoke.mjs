@@ -16,14 +16,55 @@ try {
   await page.waitForTimeout(300);
   const after=await page.locator("#ammoText").textContent();
   if(before===after)throw new Error("Fire control did not consume ammunition");
+  await page.locator("#fire").dispatchEvent("pointerup",{pointerId:1,pointerType:"touch",clientX:340,clientY:740});
   const stick=await page.locator("#stick").boundingBox();
   if(!stick)throw new Error("Touch joystick missing");
   const sx=stick.x+stick.width/2, sy=stick.y+stick.height/2;
-  await page.mouse.move(sx,sy);
-  await page.mouse.down();
-  await page.mouse.move(sx+25,sy,{steps:3});
-  await page.waitForTimeout(150);
-  await page.mouse.up();
+  await page.mouse.move(sx,sy);await page.mouse.down();await page.mouse.move(sx+25,sy,{steps:3});await page.waitForTimeout(150);await page.mouse.up();
+  const state=()=>page.evaluate(()=>window.__bmTest.getState());
+  const api=()=>page.evaluate(()=>({blocked:window.__bmTest.isBlocked(10,0),floorOpen:!window.__bmTest.isBlocked(0,0)}));
+  const collision=await api();
+  if(collision.blocked!==true||collision.floorOpen!==true)throw new Error("Wall/floor collision test failed");
+  await page.evaluate(()=>window.__bmTest.setStats({hp:50,ammo:12,reserve:48}));
+  await page.evaluate(()=>window.__bmTest.setPosition(-7,8));
+  await page.locator("#use").click();
+  let current=await state();
+  if(current.hp!==85)throw new Error("Health pickup did not restore 35 HP");
+  await page.evaluate(()=>window.__bmTest.setPosition(4,18));
+  await page.locator("#use").click();
+  current=await state();
+  if(current.reserve!==72)throw new Error("Ammo pickup did not add reserve ammunition");
+  // Open the first security door.
+  await page.evaluate(()=>window.__bmTest.setPosition(0,-11.5));
+  await page.locator("#use").click();
+  current=await state();
+  if(current.doors.find(d=>d.label==="实验室隔离门").visible)throw new Error("Lab security door did not open");
+  // The east security door must remain locked until power is restored.
+  await page.evaluate(()=>window.__bmTest.setPosition(20,8.5));
+  await page.locator("#use").click();
+  current=await state();
+  if(!current.doors.find(d=>d.label==="控制室安全门").visible)throw new Error("Exit door opened before power restoration");
+  // Restore power at the console and confirm the checkpoint is persisted.
+  await page.evaluate(()=>window.__bmTest.setPosition(4,-17.5));
+  await page.locator("#use").click();
+  current=await state();
+  if(!current.power)throw new Error("Backup power objective did not activate");
+  const checkpoint=await page.evaluate(()=>JSON.parse(localStorage.getItem("bm_checkpoint")||"null"));
+  if(!checkpoint||checkpoint.power!==true)throw new Error("Checkpoint was not saved");
+  // Reload and verify checkpoint restoration.
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>window.__blackMesaReady===true,null,{timeout:60000});
+  current=await state();
+  if(!current.power)throw new Error("Checkpoint did not restore after reload");
+  await page.locator("#startBtn").click();
+  await page.evaluate(()=>window.__bmTest.setPosition(20,8.5));
+  await page.locator("#use").click();
+  current=await state();
+  if(current.doors.find(d=>d.label==="控制室安全门").visible)throw new Error("Exit door did not unlock after power restoration");
+  await page.evaluate(()=>window.__bmTest.setPosition(25,10));
+  await page.locator("#use").click();
+  current=await state();
+  if(!current.ending)throw new Error("Extraction ending did not trigger");
   if(errors.length)throw new Error("Browser errors: "+errors.join(" | "));
-  console.log("PASS: Black Mesa scene rendered; start, fire/ammo, and touch joystick passed.");
+  console.log("PASS: WebGL scene, start, touch controls, firing, collisions, health/ammo pickups, door locks, power objective, checkpoint reload and extraction ending.");
 } finally { await browser.close(); }
