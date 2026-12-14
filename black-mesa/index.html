@@ -37,7 +37,7 @@ const sun=new THREE.DirectionalLight(0xffe0bd,2.1);sun.position.set(-12,22,8);su
 const mats={floor:new THREE.MeshStandardMaterial({color:0x59636a,roughness:.95}),wall:new THREE.MeshStandardMaterial({color:0x879198,roughness:.9}),dark:new THREE.MeshStandardMaterial({color:0x29343c,roughness:.8}),metal:new THREE.MeshStandardMaterial({color:0x65747c,metalness:.72,roughness:.4}),yellow:new THREE.MeshStandardMaterial({color:0xd0a23d,roughness:.75}),red:new THREE.MeshStandardMaterial({color:0x9f352b,roughness:.7}),glass:new THREE.MeshStandardMaterial({color:0x6cabb5,metalness:.3,roughness:.2,transparent:true,opacity:.45}),green:new THREE.MeshStandardMaterial({color:0x438d70,roughness:.8})};
 const boxGeo=new THREE.BoxGeometry(1,1,1);
 function cube(x,y,z,sx,sy,sz,mat,solid=true){const m=new THREE.Mesh(boxGeo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(solid){m.userData.collider=new THREE.Box3().setFromObject(m);colliders.push(m.userData.collider)}return m}
-const colliders=[];const enemies=[];const interactables=[];const bullets=[];const decor=[];let zombieModelsReady=false,environmentModelsReady=false,zombieModelError='';
+const colliders=[];const enemies=[];const interactables=[];const bullets=[];const decor=[];let zombieModelsReady=false,environmentModelsReady=false,zombieModelError='',environmentModelError='';
 cube(0,-.3,0,72,.6,72,mats.floor,false);
 for(let x=-36;x<=36;x+=12){cube(x,5,-36,12,10,1,mats.wall);cube(x,5,36,12,10,1,mats.wall)}
 for(let z=-24;z<=24;z+=12){cube(-36,5,z,1,10,12,mats.wall);cube(36,5,z,1,10,12,mats.wall)}
@@ -218,7 +218,7 @@ async function loadZombieModels(){
  }catch(err){zombieModelError=err?.message||String(err);console.warn('Zombie models failed to load',err)}
 }
 async function loadEnvironmentModels(){
- if(!gltfLoader)return;
+ if(!gltfLoader){environmentModelError='GLTFLoader unavailable';return}
  try{
   const names=['Barrel.gltf','Chest.gltf','Container_Green.gltf','Pipes.gltf','Vehicle_Pickup_Armored.gltf'];
   const loaded=await Promise.all(names.map(name=>gltfLoader.loadAsync('assets/environment/'+name)));
@@ -235,7 +235,7 @@ async function loadEnvironmentModels(){
   addProp('Container_Green.gltf',28,0,31,.9,0,true);
   addProp('Vehicle_Pickup_Armored.gltf',27,0,-27,.92,Math.PI/2,true);
   environmentModelsReady=true;
- }catch(err){console.warn('Environment models failed to load',err)}
+ }catch(err){environmentModelError=err?.message||String(err);console.warn('Environment models failed to load',err)}
 }
 loadZombieModels();loadEnvironmentModels();
 const player={hp:100,armor:25,ammo:12,reserve:48,shotgunAmmo:0,shotgunReserve:0,weapon:"pistol",owned:["crowbar","pistol"],yaw:0,pitch:0,velY:0,jumpStart:0,ground:true,alive:true};
@@ -266,7 +266,7 @@ for(const e of enemies){if(!e.alive){if(e.deadTimer>0){e.deadTimer-=dt;e.mixer?.
 if(firing&&t-lastShot>(player.weapon==="shotgun"?630:player.weapon==="crowbar"?440:240))shoot();if(damageFlash>0){damageFlash-=dt;if(damageFlash<=0)$('damage').style.borderWidth='0'}if(player.hp<=0&&!missionComplete){$('endingTitle').textContent='任务失败';$('endingText').textContent='你在研究区失去了生命。重新开始，再试一次。';$('ending').style.display='flex'}
 camera.rotation.set(player.pitch,player.yaw,0,'YXZ');}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-if(location.search.includes('smoke=1'))window.__bmTest={setPosition:(x,z)=>{camera.position.set(x,1.7,z);player.velY=0;player.ground=true;player.jumpStart=0;jumpBufferUntil=0},setYaw:(v)=>{player.yaw=v;camera.rotation.set(player.pitch,player.yaw,0,"YXZ")},interact,requestJump,setStats:(v)=>Object.assign(player,v),switchWeapon,clearBoss:()=>{const b=enemies.find(e=>e.boss);if(b){b.hp=0;b.alive=false;scene.remove(b.g);hud()}},isBlocked:blocked,getState:()=>({x:camera.position.x,y:camera.position.y,z:camera.position.z,ground:player.ground,velY:player.velY,jumpStart:player.jumpStart,yaw:player.yaw,moveX:move.x,moveY:move.y,power:!!window.__power,hp:player.hp,armor:player.armor,ammo:player.ammo,reserve:player.reserve,shotgunAmmo:player.shotgunAmmo,shotgunReserve:player.shotgunReserve,weapon:player.weapon,owned:player.owned.slice(),ending:missionComplete,bossAlive:!!enemies.find(e=>e.boss&&e.alive),modelsLoaded:zombieModelsReady,environmentModelsLoaded:environmentModelsReady,modelCount:enemies.filter(e=>e.model).length,modelTypes:enemies.filter(e=>e.model).map(e=>e.modelType),modelAnimations:enemies.filter(e=>e.model).map(e=>Object.keys(e.actions||{}).length),assetError:zombieModelError,doors:interactables.filter(o=>o.kind==='door').map(o=>({label:o.label,visible:o.mesh.visible}))})};
+if(location.search.includes('smoke=1'))window.__bmTest={setPosition:(x,z)=>{camera.position.set(x,1.7,z);player.velY=0;player.ground=true;player.jumpStart=0;jumpBufferUntil=0},setYaw:(v)=>{player.yaw=v;camera.rotation.set(player.pitch,player.yaw,0,"YXZ")},interact,requestJump,setStats:(v)=>Object.assign(player,v),switchWeapon,clearBoss:()=>{const b=enemies.find(e=>e.boss);if(b){b.hp=0;b.alive=false;scene.remove(b.g);hud()}},isBlocked:blocked,getState:()=>({x:camera.position.x,y:camera.position.y,z:camera.position.z,ground:player.ground,velY:player.velY,jumpStart:player.jumpStart,yaw:player.yaw,moveX:move.x,moveY:move.y,power:!!window.__power,hp:player.hp,armor:player.armor,ammo:player.ammo,reserve:player.reserve,shotgunAmmo:player.shotgunAmmo,shotgunReserve:player.shotgunReserve,weapon:player.weapon,owned:player.owned.slice(),ending:missionComplete,bossAlive:!!enemies.find(e=>e.boss&&e.alive),modelsLoaded:zombieModelsReady,environmentModelsLoaded:environmentModelsReady,modelCount:enemies.filter(e=>e.model).length,modelTypes:enemies.filter(e=>e.model).map(e=>e.modelType),modelAnimations:enemies.filter(e=>e.model).map(e=>Object.keys(e.actions||{}).length),assetError:zombieModelError,environmentAssetError:environmentModelError,doors:interactables.filter(o=>o.kind==='door').map(o=>({label:o.label,visible:o.mesh.visible}))})};
 window.__blackMesaReady=true;$('bootStatus').textContent='系统就绪 · 触屏控制已加载';window.addEventListener('bm-start',()=>{if(!window.__blackMesaReady)return;started=true;$('start').style.display='none';toast('任务开始：找到备用电源控制台')});if(window.__bmStart){started=true;$('start').style.display='none'}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1);last=now;update(dt,now);renderer.render(scene,camera)}requestAnimationFrame(loop);hud();
 })().catch(e=>{const f=document.getElementById('fatal');f.style.display='flex';document.getElementById('fatalText').textContent='3D 引擎加载失败：'+(e?.message||e)});
