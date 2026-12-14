@@ -204,10 +204,10 @@ async function loadZombieModels(){
   // Higher-detail, fully rigged CC BY 4.0 characters by vinish.dev.
   // Load a small set once, then skeleton-clone for the six active enemies.
   const sources=[
-   {key:'walker',url:'https://vinish-models.pages.dev/zombies/zombie-walker.glb'},
-   {key:'runner',url:'https://vinish-models.pages.dev/zombies/zombie-runner.glb'},
-   {key:'soldier',url:'https://vinish-models.pages.dev/zombies/zombie-soldier.glb'},
-   {key:'rotten',url:'https://vinish-models.pages.dev/zombies/zombie-rotten.glb'}
+   {key:'walker',url:'assets/characters/high-detail/zombie-walker.glb'},
+   {key:'runner',url:'assets/characters/high-detail/zombie-runner.glb'},
+   {key:'soldier',url:'assets/characters/high-detail/zombie-soldier.glb'},
+   {key:'rotten',url:'assets/characters/high-detail/zombie-rotten.glb'}
   ];
   const loaded=await Promise.all(sources.map(x=>gltfLoader.loadAsync(x.url)));
   const library=Object.fromEntries(sources.map((x,i)=>[x.key,loaded[i]]));
