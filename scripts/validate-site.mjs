@@ -123,13 +123,16 @@ if (existsSync("index.html")) {
 
 if (existsSync("survival/index.html")) {
   const html = readFileSync("survival/index.html", "utf8");
+  const limbInit = html.indexOf("g.userData.limbs={};");
+  const limbFunction = html.indexOf("function buildHumanBody(g,infected=false,runner=false){");
+  const limbUse = html.indexOf("g.userData.limbs", limbInit + 1);
   const checks = [
     ["survival game HTML document", html.toLowerCase().includes("<!doctype html>")],
     ["mobile viewport configured", html.includes('name="viewport"')],
     ["Three.js primary and fallback CDN", html.includes("cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js") && html.includes("unpkg.com/three@0.161.0/build/three.module.js")],
     ["startup error message handler", html.includes("function ashlandsShowError(message)")],
     ["start button waits for scene readiness", html.includes("if(window.__ashlandsReady){started=true")],
-    ["articulated limbs initialized before use", html.includes("function buildHumanBody(g,infected=false,runner=false){\\n  // Initialize articulated limb references") && html.includes("g.userData.limbs={};")],
+    ["articulated limbs initialized before use", limbInit > limbFunction && limbInit < limbUse],
     ["building and vehicle collision meshes", html.includes("function addSolidCollider(parent,w,d,height=12)") && html.includes("g.userData.collider=addSolidCollider")],
     ["mobile joystick pointer controls", html.includes("joy.setPointerCapture(e.pointerId)")],
     ["game animation loop", html.includes("function animate(now)") && html.includes("renderer.render(scene,camera)")],
