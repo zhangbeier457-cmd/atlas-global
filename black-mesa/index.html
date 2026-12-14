@@ -67,7 +67,82 @@ for(let z=-27;z<=27;z+=9){cube(-9.35,5.9,z,.12,.16,7,mats.yellow,false);cube(9.3
 for(let z=-25;z<=25;z+=10){cube(-9.42,3.1,z, .08,1.25,2.4,mats.dark,false);cube(9.42,3.1,z,.08,1.25,2.4,mats.dark,false)}
 cube(-4,0.015,0,7,.025,.12,mats.yellow,false);cube(4,0.015,0,7,.025,.12,mats.yellow,false);
 for(let i=0;i<22;i++){const x=(Math.random()-.5)*62,z=(Math.random()-.5)*62;const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,.8,6),mats.dark);body.position.y=.4;g.add(body);scene.add(g);decor.push(g)}
-function makeEnemy(x,z,fast=false,boss=false){const g=new THREE.Group();g.position.set(x,0,z);const skin=new THREE.MeshStandardMaterial({color:fast?0x899b72:0x7b846d,roughness:1});const shirt=new THREE.MeshStandardMaterial({color:fast?0x553b36:0x394c50,roughness:1});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(boss?.46:.34,boss?.88:.65,4,7),shirt);torso.position.y=boss?1.28:1.05;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(boss?.34:.25,9,7),skin);head.position.y=boss?2.05:1.68;g.add(head);if(boss){for(const side of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.1,.42,6),mats.dark);horn.position.set(side*.23,2.35,-.02);horn.rotation.z=side*.35;g.add(horn)}}const eyeMat=new THREE.MeshBasicMaterial({color:0xe65a37});for(const ex of [-.09,.09]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),eyeMat);eye.position.set(ex,1.71,-.22);g.add(eye)}const limbs=[];for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.55,3,5),skin);arm.position.set(side*.43,1.1,-.04);arm.rotation.z=side*.5;g.add(arm);limbs.push(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.48,3,5),skin);leg.position.set(side*.16,.42,0);g.add(leg);limbs.push(leg)}if(boss)g.scale.setScalar(1.5);scene.add(g);const maxHp=boss?320:fast?55:75;enemies.push({g,hp:maxHp,maxHp,fast,boss,speed:boss?1.05:fast?2.25:1.25,attack:0,alive:true,limbs,phase:Math.random()*6});}
+function makeEnemy(x,z,fast=false,boss=false){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const skin=new THREE.MeshStandardMaterial({color:fast?0x899b72:0x85806c,roughness:.96});
+ const cloth=new THREE.MeshStandardMaterial({color:fast?0x4a3430:0x3c4949,roughness:.94});
+ const clothDark=new THREE.MeshStandardMaterial({color:0x202a2d,roughness:.88});
+ const armor=new THREE.MeshStandardMaterial({color:fast?0x59605a:0x59666a,metalness:.28,roughness:.72});
+ const wornMetal=new THREE.MeshStandardMaterial({color:0x9a8b68,metalness:.55,roughness:.5});
+ const hazard=new THREE.MeshStandardMaterial({color:0xc17b32,roughness:.8});
+ const infected=new THREE.MeshStandardMaterial({color:0x697b50,roughness:1});
+ const glow=new THREE.MeshStandardMaterial({color:0xe36a38,emissive:0x74200c,emissiveIntensity:1.2});
+ const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+ const box=(mat,x,y,z,sx,sy,sz,rz=0)=>add(new THREE.BoxGeometry(sx,sy,sz),mat,x,y,z,0,0,rz);
+ const capsule=(mat,x,y,z,r,len,rz=0)=>add(new THREE.CapsuleGeometry(r,len,4,8),mat,x,y,z,0,0,rz);
+ const scale=boss?1.18:1;
+ g.scale.setScalar(scale);
+ // Human torso with layered, worn laboratory/security clothing.
+ capsule(cloth,0,1.13,0,.32,.58);
+ box(armor,0,1.36,.015,.56,.34,.27);
+ box(clothDark,0,.77,0,.48,.24,.3);
+ box(hazard,0,1.51,.16,.34,.055,.025);
+ box(clothDark,0,1.04,.205,.19,.12,.035);
+ box(wornMetal,-.11,1.05,.23,.045,.09,.025);
+ box(wornMetal,.11,1.05,.23,.045,.09,.025);
+ // Neck, head, jaw and readable facial features facing the player.
+ capsule(skin,0,1.62,0,.105,.12);
+ add(new THREE.SphereGeometry(.225,12,10),skin,0,1.83,.015);
+ add(new THREE.BoxGeometry(.24,.095,.17),clothDark,0,1.70,.115);
+ add(new THREE.BoxGeometry(.16,.045,.045),skin,0,1.75,.205);
+ const eyeMat=new THREE.MeshStandardMaterial({color:0x211b18,roughness:.55});
+ for(const side of [-1,1]){
+  add(new THREE.SphereGeometry(.036,8,6),eyeMat,side*.078,1.86,.211);
+  add(new THREE.SphereGeometry(.016,6,5),glow,side*.078,1.86,.239);
+  // Shoulder guards and torn sleeve seams.
+  add(new THREE.SphereGeometry(.17,9,7),armor,side*.39,1.39,0,0,0,side*.12);
+  box(hazard,side*.4,1.42,.11,.19,.045,.19,side*.12);
+ }
+ // Utility belt, pouches and leg armor.
+ box(clothDark,0,.78,.015,.55,.105,.34);
+ for(const side of [-1,1]){
+  box(wornMetal,side*.22,.77,.19,.12,.12,.07);
+  box(armor,side*.17,.48,.015,.23,.36,.25);
+  box(clothDark,side*.17,.18,.065,.25,.18,.38);
+  box(hazard,side*.17,.52,.15,.055,.22,.025);
+ }
+ // Asymmetric infection growths; the boss carries a larger exposed core.
+ add(new THREE.SphereGeometry(boss?.29:.15,10,8),infected,boss?-.38:-.3,1.42,-.06,.2,0,.4);
+ add(new THREE.SphereGeometry(boss?.13:.075,8,7),glow,boss?-.43:-.34,1.48,.02);
+ if(boss){
+  for(let i=0;i<5;i++){
+   const side=i%2?1:-1,yy=1.55+(i%3)*.19;
+   add(new THREE.ConeGeometry(.105,.48,7),infected,side*(.29+(i%2)*.12),yy,-.13,0,0,side*.48);
+  }
+  add(new THREE.TorusGeometry(.25,.045,7,14),wornMetal,0,1.25,.19,Math.PI/2,0,0);
+ }else{
+  add(new THREE.ConeGeometry(.09,.28,6),infected,.34,1.55,-.08,0,0,-.6);
+ }
+ // Pivoted limbs preserve a clear, animated walking silhouette.
+ const limbs=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.39,1.36,0);g.add(arm);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.39,4,8),cloth);upper.position.y=-.28;upper.rotation.z=side*.1;upper.castShadow=true;arm.add(upper);
+  const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.29,4,8),skin);fore.position.set(side*.035,-.57,.035);fore.rotation.z=-side*.08;fore.castShadow=true;arm.add(fore);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.09,8,7),skin);hand.position.set(side*.04,-.77,.06);hand.castShadow=true;arm.add(hand);
+  limbs.push(arm);
+ }
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.16,.72,0);g.add(leg);
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.34,4,8),cloth);thigh.position.y=-.25;thigh.castShadow=true;leg.add(thigh);
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(.23,.17,.36),clothDark);boot.position.set(0,-.52,.065);boot.castShadow=true;leg.add(boot);
+  const toe=new THREE.Mesh(new THREE.BoxGeometry(.18,.06,.12),wornMetal);toe.position.set(0,-.49,.23);leg.add(toe);
+  limbs.push(leg);
+ }
+ scene.add(g);
+ const maxHp=boss?320:fast?55:75;
+ enemies.push({g,hp:maxHp,maxHp,fast,boss,speed:boss?1.05:fast?2.25:1.25,attack:0,alive:true,limbs,phase:Math.random()*6});
+}
 makeEnemy(-4,-1);makeEnemy(4,3,true);makeEnemy(-4,12);makeEnemy(4,-7,true);makeEnemy(-4,-19);makeEnemy(4,20,true);makeEnemy(28,23,false,true);
 const player={hp:100,armor:25,ammo:12,reserve:48,shotgunAmmo:0,shotgunReserve:0,weapon:"pistol",owned:["crowbar","pistol"],yaw:0,pitch:0,velY:0,ground:true,alive:true};
 // Restore the last checkpoint when the player returns to the game
