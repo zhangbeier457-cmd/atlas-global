@@ -191,10 +191,10 @@ if (existsSync("black-mesa/index.html")) {
     ["collision and enemy update loop", html.includes("function blocked(x,z)") && html.includes("function update(dt,t)")],
     ["original game content disclaimer", html.includes("不包含 Valve 原版游戏素材")],
     ["Three.js import map for GLTF addons", html.includes('type="importmap"') && html.includes('"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"')],
-    ["animated zombie GLTF assets", html.includes("loadZombieModels") && html.includes("Zombie_Basic.gltf") && html.includes("Zombie_Chubby.gltf") && html.includes("Zombie_Ribcage.gltf")],
+    ["high-detail rigged zombie GLB assets", html.includes("loadZombieModels") && ["zombie-walker.glb","zombie-runner.glb","zombie-soldier.glb","zombie-rotten.glb"].every(name => html.includes(name))],
     ["environment GLTF assets", html.includes("loadEnvironmentModels") && html.includes("Vehicle_Pickup_Armored.gltf") && html.includes("Container_Green.gltf")],
     ["enemy animation state machine", html.includes("function playEnemyAnimation") && html.includes("new THREE.AnimationMixer(model)")],
-     ["infected character surface details and adaptive mobile rendering", html.includes("addInfection") && html.includes("addWound") && html.includes("navigator.deviceMemory") && html.includes("PCFSoftShadowMap")],
+     ["high-detail skinned character rendering and adaptive mobile quality", html.includes("model.traverse(o=>") && html.includes("navigator.deviceMemory") && html.includes("PCFSoftShadowMap")],
   ];
   for (const [label, passed] of checks) {
     if (passed) console.log("PASS Black Mesa " + label);
