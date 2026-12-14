@@ -187,7 +187,11 @@ if (existsSync("black-mesa/index.html")) {
     ["mobile joystick pointer controls", html.includes("setPointerCapture(stickId)")],
     ["combat and ammo logic", html.includes("function shoot()") && html.includes("player.ammo--")],
     ["collision and enemy update loop", html.includes("function blocked(x,z)") && html.includes("function update(dt,t)")],
-    ["original game content disclaimer", html.includes("不包含 Valve 原版游戏素材")]
+    ["original game content disclaimer", html.includes("不包含 Valve 原版游戏素材")],
+    ["Three.js import map for GLTF addons", html.includes('type="importmap"') && html.includes('"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"')],
+    ["animated zombie GLTF assets", html.includes("loadZombieModels") && html.includes("Zombie_Basic.gltf") && html.includes("Zombie_Chubby.gltf") && html.includes("Zombie_Ribcage.gltf")],
+    ["environment GLTF assets", html.includes("loadEnvironmentModels") && html.includes("Vehicle_Pickup_Armored.gltf") && html.includes("Container_Green.gltf")],
+    ["enemy animation state machine", html.includes("function playEnemyAnimation") && html.includes("new THREE.AnimationMixer(model)")],
   ];
   for (const [label, passed] of checks) {
     if (passed) console.log("PASS Black Mesa " + label);
@@ -201,7 +205,8 @@ if (existsSync("black-mesa/index.html")) {
     const closeStart = remainder.indexOf("</script>", openEnd);
     if (openEnd < 0 || closeStart < 0) break;
     const source = remainder.slice(openEnd + 1, closeStart).trim();
-    if (source) scripts.push(source);
+    const scriptTag = remainder.slice(start, openEnd);
+    if (source && !scriptTag.includes('type="importmap"')) scripts.push(source);
     remainder = remainder.slice(closeStart + 9);
   }
   scripts.forEach((source, index) => {
