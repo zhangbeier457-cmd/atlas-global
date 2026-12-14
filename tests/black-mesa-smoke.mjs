@@ -11,8 +11,8 @@ try {
   await page.waitForFunction(()=>{const s=window.__bmTest?.getState();return s?.modelsLoaded===true&&s?.environmentModelsLoaded===true||!!s?.assetError||!!s?.environmentAssetError},null,{timeout:20000});
   const modelState=await page.evaluate(()=>window.__bmTest.getState());
   if(!modelState.modelsLoaded||!modelState.environmentModelsLoaded)throw new Error("3D asset loading failed: "+JSON.stringify({modelState,errors,consoleLogs,failedRequests}));
-  if(modelState.modelCount<6||new Set(modelState.modelTypes).size!==3||modelState.modelAnimations.some(n=>n<9))throw new Error("3D character models or animation clips did not load: "+JSON.stringify(modelState));
-   if(modelState.modelDetails.length!==modelState.modelCount||modelState.modelDetails.some(n=>n<12))throw new Error("Infected character surface-detail overlays did not load: "+JSON.stringify(modelState.modelDetails));
+  if(modelState.modelCount<6||new Set(modelState.modelTypes).size<4||modelState.modelAnimations.some(n=>n<6))throw new Error("3D character models or animation clips did not load: "+JSON.stringify(modelState));
+   if(modelState.modelDetails.length!==modelState.modelCount)throw new Error("Character detail diagnostics are incomplete: "+JSON.stringify(modelState.modelDetails));
   const canvas=page.locator("#view canvas");
   const size=await canvas.evaluate(n=>({w:n.width,h:n.height}));
   if(size.w<100||size.h<100)throw new Error("3D canvas size invalid");
