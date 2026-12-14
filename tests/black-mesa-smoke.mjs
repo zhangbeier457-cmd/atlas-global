@@ -29,9 +29,10 @@ try {
   await page.mouse.move(sx0,sy0);await page.mouse.down();await page.mouse.move(sx0,sy0-40,{steps:4});await page.waitForTimeout(420);
   let movement=await state();
   if(!(movement.z<7.2))throw new Error("Forward joystick input did not move the player forward");
-  await page.mouse.move(sx0,sy0+40,{steps:4});await page.waitForTimeout(350);
+  const afterForward=movement.z;
+  await page.mouse.move(sx0,sy0+40,{steps:4});await page.waitForTimeout(420);
   movement=await state();
-  if(!(movement.z>7.2))throw new Error("Reverse joystick input did not move the player backward");
+  if(!(movement.z>afterForward+.35))throw new Error("Reverse joystick input did not move the player backward");
   await page.mouse.up();await page.waitForTimeout(180);
   movement=await state();
   if(Math.abs(movement.moveX)>.01||Math.abs(movement.moveY)>.01)throw new Error("Joystick did not reset after pointer release");
