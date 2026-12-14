@@ -27,6 +27,8 @@ if (existsSync("index.html")) {
   const html = readFileSync("index.html", "utf8");
   const checks = [
     ["HTML document declaration", html.toLowerCase().includes("<!doctype html>")],
+    ["high-detail rigged zombie GLB sources", ["zombie-walker.glb","zombie-runner.glb","zombie-soldier.glb","zombie-rotten.glb"].every(name => html.includes(name))],
+    ["CC BY 4.0 in-game asset attribution", html.includes("vinish.dev") && html.includes("CC BY 4.0")],
     ["mobile viewport", html.includes('name="viewport"')],
     ["map container", html.includes('id="map"')],
     ["USGS earthquake feed", html.includes("earthquake.usgs.gov/earthquakes/feed")],
