@@ -48,9 +48,100 @@ car(-12,15,0x697b76);car(14,-20,0x7b6250);car(48,-42,0x65717c);
 function building(x,z,w,d,height,color,kind,name){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,w,height,d,mat(color),0,height/2,0);box(g,w+0.5,.55,d+.5,M.roof,0,height+.27,0);for(let sx=-1;sx<=1;sx+=2){for(let zz=-1;zz<=1;zz+=2){box(g,1.4,1.5,.12,M.glass,sx*(w/2-.08),height*.62,zz*(d/2+.08))}}box(g,1.6,2.2,.16,M.wood,0,1.1,d/2+.1);let sign=box(g,w*.62,.7,.18,mat(0x263b36),0,height-.65,d/2+.13);let doorGlow=box(g,.12,1.8,.08,M.yellow,.95,1.0,d/2+.2);g.userData={kind,name,width:w,depth:d,door:new THREE.Vector3(x,0,z+d/2+3),searched:false};g.userData.collider=addSolidCollider(g,w+1.15,d+1.15,height+2);buildings.push(g);return g}
 const buildings=[];building(-20,-17,15,13,8,0x9b8d73,'house','松林民居');building(18,18,18,14,9,0x9a8059,'market','丰收超市');building(51,-12,20,16,12,0xa9aaa0,'hospital','圣玛丽医院');building(-50,-38,17,14,9,0x687b86,'police','警察局');building(55,48,17,15,8,0x93866d,'gas','红石加油站');building(-54,47,18,14,15,0x777c79,'apartment','灰烬公寓');
 function signText(text,x,z){let cv=document.createElement('canvas');cv.width=512;cv.height=128;let ctx=cv.getContext('2d');ctx.fillStyle='#1b3029';ctx.fillRect(0,0,512,128);ctx.fillStyle='#e8d5a0';ctx.font='bold 58px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,82);let tex=new THREE.CanvasTexture(cv);let m=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,7,z);scene.add(m)}signText('SUPPLY',18,10);signText('HOSPITAL',51,-20);
-function survivor(){let g=new THREE.Group();box(g,.85,1.15,.48,M.shirt,0,1.65,0);let head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),M.skin);head.position.y=2.48;head.castShadow=true;g.add(head);box(g,.7,.22,.55,M.wood,0,2.72,0);g.userData.limbs={};for(let side of [-1,1]){let arm=new THREE.Group();arm.position.set(side*.56,2.12,0);g.add(arm);box(arm,.24,.78,.25,M.shirt,0,-.36,0);g.userData.limbs['arm'+side]=arm;let leg=new THREE.Group();leg.position.set(side*.24,.98,0);g.add(leg);box(leg,.27,.92,.3,M.pants,0,-.42,0);box(leg,.3,.18,.48,M.wood,0,-.88,.08);g.userData.limbs['leg'+side]=leg}box(g,.65,.8,.3,M.wood,0,1.72,-.38);return g}
+
+// Detailed character construction helpers. Geometry is intentionally shared/lightweight for mobile.
+function ellipsoid(parent,x,y,z,sx,sy,sz,material,segments=12){const m=new THREE.Mesh(new THREE.SphereGeometry(1,segments,Math.max(8,segments-2)),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cylinderBetween(parent,a,b,r1,r2,material,radial=10){const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),dir=vb.clone().sub(va);const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,dir.length(),radial),material);m.position.copy(va).add(vb).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function detailBox(parent,w,h,d,material,x,y,z,rx=0,ry=0,rz=0){const m=box(parent,w,h,d,material,x,y,z);m.rotation.set(rx,ry,rz);return m}
+function makeHead(parent,skin,hair,infected=false){
+  ellipsoid(parent,0,2.43,0,.255,.32,.245,skin,16);
+  ellipsoid(parent,0,2.63,-.035,.26,.17,.25,hair,12);
+  ellipsoid(parent,-.255,2.42,0,.055,.095,.07,skin,10);ellipsoid(parent,.255,2.42,0,.055,.095,.07,skin,10);
+  ellipsoid(parent,0,2.39,.235,.055,.075,.07,skin,10);
+  const eyeMat=mat(infected?0x34201b:0x30251f,.5),white=mat(infected?0x77715a:0xd8d0bd,.65);
+  for(const side of [-1,1]){ellipsoid(parent,side*.105,2.47,.208,.052,.032,.025,white,10);ellipsoid(parent,side*.105,2.465,.23,.021,.025,.012,eyeMat,8);ellipsoid(parent,side*.105,2.515,.21,.065,.018,.025,hair,8)}
+  if(infected){ellipsoid(parent,.08,2.32,.225,.105,.055,.035,mat(0x542b29),10);for(let i=0;i<3;i++)ellipsoid(parent,-.04+i*.07,2.29,.25,.012,.018,.012,mat(0xd1c3a0),6)}
+  else {ellipsoid(parent,0,2.30,.235,.09,.025,.025,mat(0x805b4a),8);ellipsoid(parent,0,2.19,.22,.105,.018,.018,mat(0x59443b),8)}
+}
+function buildHumanBody(g,infected=false,runner=false){
+  const skin=infected?mat(runner?0x9a9b79:0x727e61):mat(0xb98c6d);
+  const skinDark=infected?mat(0x4d5948):mat(0x8d6652);
+  const jacket=infected?mat(runner?0x62504a:0x514b3e):mat(0x465b55);
+  const jacketLight=infected?mat(0x806c5d):mat(0x718078);
+  const pants=infected?mat(0x393b34):mat(0x343a3b);
+  const leather=mat(infected?0x332d27:0x40372d),metal=mat(0x85877c,.55),fabric=mat(infected?0x857b68:0x8c8a78);
+  // Neck, torso and layered outerwear.
+  cylinderBetween(g,[0,2.13,0],[0,2.34,0],.105,.12,skin,10);
+  ellipsoid(g,0,1.72,0,.39,.57,.235,jacket,14);
+  ellipsoid(g,0,1.92,.018,.405,.31,.245,jacketLight,12);
+  detailBox(g,.12,.67,.025,leather,0,1.69,.244);
+  for(const side of [-1,1]){
+    ellipsoid(g,side*.34,1.96,0,.16,.23,.22,jacket,10);
+    detailBox(g,.22,.25,.045,fabric,side*.17,1.45,.225,0,0,side*.08);
+    // Shoulder seam and chest webbing.
+    cylinderBetween(g,[side*.22,2.08,.19],[side*.34,1.45,.19],.025,.025,leather,6);
+    for(let k=0;k<3;k++)ellipsoid(g,side*.34,1.9-k*.13,.205,.025,.018,.012,metal,6);
+    // Articulated arms with elbow, forearm, glove and cuff.
+    const arm=new THREE.Group();arm.position.set(side*.43,2.05,0);g.add(arm);
+    ellipsoid(arm,0,-.06,0,.17,.19,.17,jacketLight,10);
+    cylinderBetween(arm,[0,-.10,0],[side*.035,-.49,.015],.135,.105,jacket,10);
+    ellipsoid(arm,side*.035,-.50,.015,.115,.12,.12,skinDark,10);
+    cylinderBetween(arm,[side*.035,-.53,.015],[side*.045,-.83,.055],.105,.075,infected?fabric:jacketLight,10);
+    detailBox(arm,.19,.10,.19,leather,side*.045,-.82,.055);
+    ellipsoid(arm,side*.045,-.94,.075,.105,.13,.095,infected?skin:leather,10);
+    for(let f=0;f<3;f++)ellipsoid(arm,side*.045+(f-1)*.045,-1.015,.12,.022,.06,.025,infected?skin:leather,6);
+    detailBox(arm,.25,.09,.22,leather,0,-.58,.015);
+    g.userData.limbs['arm'+side]=arm;
+    // Hip, articulated legs, reinforced knees and heavy boots.
+    const leg=new THREE.Group();leg.position.set(side*.205,1.13,0);g.add(leg);
+    ellipsoid(leg,0,-.10,0,.18,.22,.19,pants,10);
+    cylinderBetween(leg,[0,-.12,0],[side*.015,-.52,.015],.155,.115,pants,10);
+    ellipsoid(leg,side*.015,-.54,.025,.12,.13,.13,infected?skinDark:leather,10);
+    ellipsoid(leg,side*.015,-.55,.13,.125,.13,.045,infected?fabric:metal,10);
+    cylinderBetween(leg,[side*.015,-.59,.015],[0,-.94,.035],.112,.085,pants,10);
+    detailBox(leg,.22,.13,.23,leather,0,-.72,.015);
+    ellipsoid(leg,0,-1.02,.105,.15,.105,.25,leather,10);
+    detailBox(leg,.17,.055,.025,metal,0,-.98,.32);
+    g.userData.limbs['leg'+side]=leg;
+    // Outer thigh pocket and straps.
+    detailBox(g,.19,.25,.07,leather,side*.24,1.03,.19,0,0,side*.06);
+    detailBox(g,.21,.045,.08,metal,side*.24,1.13,.23);
+  }
+  // Utility belt, buckle, pouches and survival pack.
+  detailBox(g,.73,.13,.49,leather,0,1.22,0);
+  detailBox(g,.13,.12,.035,metal,0,1.22,.255);
+  for(const side of [-1,1]){detailBox(g,.18,.22,.16,leather,side*.34,1.13,.03);detailBox(g,.16,.09,.17,jacketLight,side*.34,1.25,.03)}
+  if(!infected){
+    // Backpack silhouette, shoulder straps and rolled bedroll.
+    detailBox(g,.43,.68,.22,mat(0x4a5142),0,1.76,-.29);
+    detailBox(g,.48,.18,.25,mat(0x77745d),0,2.13,-.30);
+    for(const side of [-1,1])cylinderBetween(g,[side*.22,2.08,-.18],[side*.28,1.42,.16],.035,.035,leather,7);
+    detailBox(g,.26,.25,.06,mat(0x5e624f),0,1.66,-.415);
+    detailBox(g,.1,.35,.08,leather,.31,1.62,-.02);
+  } else {
+    // Torn sleeves, exposed abrasions and ragged cloth strips.
+    for(const side of [-1,1]){
+      ellipsoid(g,side*.39,1.58,.12,.12,.19,.08,skin,8);
+      detailBox(g,.16,.24,.04,fabric,side*.22,1.49,.245,0,0,side*.22);
+    }
+    ellipsoid(g,-.19,1.91,.235,.11,.18,.025,mat(0x573b35),8);
+    ellipsoid(g,.16,1.62,.225,.09,.13,.025,mat(0x5d3932),8);
+    detailBox(g,.18,.24,.035,mat(0x5a4b3d),.25,1.38,.20,.1,0,-.3);
+  }
+  makeHead(g,skin,infected?mat(0x514b3c):mat(0x40382f),infected);
+}
+function survivor(){const g=new THREE.Group();buildHumanBody(g,false,false);return g}
 const player=survivor();scene.add(player);player.position.set(0,0,8);
-function zombie(x,z,runner=false){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,.8,1.15,.48,runner?mat(0x89554c):M.zskin,0,1.55,0);let h=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),mat(0x87916c));h.position.y=2.32;h.castShadow=true;g.add(h);g.userData.limbs={};for(let side of [-1,1]){let arm=new THREE.Group();arm.position.set(side*.52,1.98,.02);g.add(arm);box(arm,.23,.86,.25,M.blood,0,-.4,0);g.userData.limbs['arm'+side]=arm;let leg=new THREE.Group();leg.position.set(side*.22,.88,0);g.add(leg);box(leg,.25,.82,.28,M.pants,0,-.38,0);g.userData.limbs['leg'+side]=leg}box(g,.45,.1,.12,mat(0x351d1b),0,2.24,.27);g.userData={...g.userData,hp:runner?2:1,runner,attackCd:0};zombies.push(g);return g}
+
+function zombie(x,z,runner=false){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  buildHumanBody(g,true,runner);
+  // Infection-specific silhouette: hunched shoulders, asymmetric torn coat and grime.
+  g.rotation.x=.045;g.userData.hp=runner?2:1;g.userData.runner=runner;g.userData.attackCd=0;
+  g.userData.limbs['arm-1'].rotation.x=-.8;g.userData.limbs.arm1.rotation.x=-1.05;
+  g.userData.limbs['leg-1'].rotation.x=.08;g.userData.limbs.leg1.rotation.x=-.06;
+  zombies.push(g);return g
+}
 const zombies=[];for(let i=0;i<13;i++)zombie((Math.random()-.5)*115,(Math.random()-.5)*115,Math.random()<.22);
 const loot=[];function crate(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,1.4,1.1,1.2,M.wood,0,.55,0);box(g,1.48,.15,1.28,M.yellow,0,1.1,0);g.userData={done:false};loot.push(g)}crate(7,12);crate(-28,22);crate(33,34);crate(-60,-5);
 const keys={};let touch={x:0,z:0};let hp=100,st=100,food=90,water=80,day=1,clock=490,level=1,xp=0,kills=0,bagItems={罐头:2,饮用水:2,绷带:1,旧刀:1,弹药:5,木材:0,废铁:0,布料:0},started=false,dead=false;
