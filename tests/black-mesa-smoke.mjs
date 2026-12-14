@@ -11,6 +11,25 @@ try {
   if(size.w<100||size.h<100)throw new Error("3D canvas size invalid");
   await page.locator("#startBtn").click();
   await page.waitForFunction(()=>getComputedStyle(document.querySelector("#start")).display==="none",null,{timeout:5000});
+  let touchId=40;
+  const tap=async(selector)=>{const el=page.locator(selector);const b=await el.boundingBox();if(!b)throw new Error("Missing control "+selector);const x=b.x+b.width/2,y=b.y+b.height/2,id=touchId++;await el.dispatchEvent("pointerdown",{pointerId:id,pointerType:"touch",clientX:x,clientY:y,button:0});await el.dispatchEvent("pointerup",{pointerId:id,pointerType:"touch",clientX:x,clientY:y,button:0});};
+  // Verify touch-first action buttons, not only synthetic desktop clicks.
+  await tap("#jump");await page.waitForTimeout(120);
+  let jumpState=await page.evaluate(()=>window.__bmTest.getState());
+  if(!(jumpState.y>1.9&&jumpState.ground===false))throw new Error("Jump touch control did not launch the player");
+  await page.waitForTimeout(1150);
+  jumpState=await page.evaluate(()=>window.__bmTest.getState());
+  if(!(jumpState.y<=1.71&&jumpState.ground===true))throw new Error("Jump did not land and restore grounded state");
+  await tap("#weapon");
+  let weaponState=await page.evaluate(()=>window.__bmTest.getState());
+  if(weaponState.weapon!=="crowbar")throw new Error("Touch weapon button did not switch to crowbar");
+  await tap("#weapon");
+  weaponState=await page.evaluate(()=>window.__bmTest.getState());
+  if(weaponState.weapon!=="pistol")throw new Error("Touch weapon button did not cycle back to pistol");
+  await page.evaluate(()=>window.__bmTest.setStats({ammo:3,reserve:48}));
+  await tap("#reload");await page.waitForTimeout(950);
+  const reloadState=await page.evaluate(()=>window.__bmTest.getState());
+  if(reloadState.ammo!==12||reloadState.reserve!==39)throw new Error("Touch reload control did not reload the pistol");
   const before=await page.locator("#ammoText").textContent();
   await page.locator("#fire").dispatchEvent("pointerdown",{pointerId:1,pointerType:"touch",clientX:340,clientY:740});
   await page.waitForTimeout(300);
@@ -61,19 +80,19 @@ try {
   if(collision.blocked!==true||collision.floorOpen!==true)throw new Error("Wall/floor collision test failed");
   await page.evaluate(()=>window.__bmTest.setStats({hp:50,ammo:12,reserve:48}));
   await page.evaluate(()=>window.__bmTest.setPosition(-7,8));
-  await page.locator("#use").click();
+  await tap("#use");
   let current=await state();
   if(current.hp!==85)throw new Error("Health pickup did not restore 35 HP");
   await page.evaluate(()=>window.__bmTest.setPosition(-7,24));
-  await page.locator("#use").click();
+  await tap("#use");
   current=await state();
   if(current.reserve!==72)throw new Error("Ammo pickup did not add reserve ammunition");
   // Acquire and exercise the new shotgun and melee weapon cycle.
   await page.evaluate(()=>window.__bmTest.setPosition(-4,-18));
-  await page.locator("#use").click();
+  await tap("#use");
   current=await state();
   if(!current.owned.includes("shotgun")||current.shotgunAmmo!==6)throw new Error("Shotgun rack did not unlock the weapon");
-  await page.locator("#weapon").click();
+  await tap("#weapon");
   current=await state();
   if(current.weapon!=="shotgun")throw new Error("Weapon switch did not select the shotgun");
   const shotgunBefore=current.shotgunAmmo;
@@ -82,22 +101,22 @@ try {
   await page.locator("#fire").dispatchEvent("pointerup",{pointerId:2,pointerType:"touch",clientX:340,clientY:740});
   current=await state();
   if(current.shotgunAmmo!==shotgunBefore-1)throw new Error("Shotgun did not consume a shell");
-  await page.locator("#weapon").click();
+  await tap("#weapon");
   current=await state();
   if(current.weapon!=="crowbar")throw new Error("Weapon cycle did not reach the melee weapon");
   // Open the first security door.
   await page.evaluate(()=>window.__bmTest.setPosition(0,-11.5));
-  await page.locator("#use").click();
+  await tap("#use");
   current=await state();
   if(current.doors.find(d=>d.label==="实验室隔离门").visible)throw new Error("Lab security door did not open");
   // The east security door must remain locked until power is restored.
   await page.evaluate(()=>window.__bmTest.setPosition(20,8.5));
-  await page.locator("#use").click();
+  await tap("#use");
   current=await state();
   if(!current.doors.find(d=>d.label==="控制室安全门").visible)throw new Error("Exit door opened before power restoration");
   // Restore power at the console and confirm the checkpoint is persisted.
   await page.evaluate(()=>window.__bmTest.setPosition(4,-17.5));
-  await page.locator("#use").click();
+  await tap("#use");
   current=await state();
   if(!current.power)throw new Error("Backup power objective did not activate");
   const checkpoint=await page.evaluate(()=>JSON.parse(localStorage.getItem("bm_checkpoint")||"null"));
@@ -109,16 +128,16 @@ try {
   if(!current.power)throw new Error("Checkpoint did not restore after reload");
   await page.locator("#startBtn").click();
   await page.evaluate(()=>window.__bmTest.setPosition(20,8.5));
-  await page.locator("#use").click();
+  await tap("#use");
   current=await state();
   if(current.doors.find(d=>d.label==="控制室安全门").visible)throw new Error("Exit door did not unlock after power restoration");
   await page.evaluate(()=>window.__bmTest.setPosition(25,10));
-  await page.locator("#use").click();
+  await tap("#use");
   current=await state();
   if(current.ending)throw new Error("Extraction bypassed the final boss");
   if(!current.bossAlive)throw new Error("Final-area boss did not spawn");
   await page.evaluate(()=>window.__bmTest.clearBoss());
-  await page.locator("#use").click();
+  await tap("#use");
   current=await state();
   if(!current.ending)throw new Error("Extraction ending did not trigger after boss defeat");
   if(errors.length)throw new Error("Browser errors: "+errors.join(" | "));
