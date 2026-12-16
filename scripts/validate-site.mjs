@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 const required = [
   "index.html",
   "survival/index.html",
+  "ashen-cathedral/index.html",
   "black-mesa/index.html",
   "tests/black-mesa-smoke.mjs",
   ".github/workflows/pages.yml",
@@ -214,6 +215,44 @@ if (existsSync("black-mesa/index.html")) {
     const result = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: source, encoding: "utf8" });
     if (result.status === 0) console.log("PASS Black Mesa JavaScript syntax #" + (index + 1));
     else { console.error("FAIL Black Mesa JavaScript syntax #" + (index + 1)); console.error(result.stderr || result.stdout); failed = true; }
+  });
+}
+
+
+if (existsSync("ashen-cathedral/index.html")) {
+  const html = readFileSync("ashen-cathedral/index.html", "utf8");
+  const checks = [
+    ["Ashen Cathedral HTML document", html.toLowerCase().includes("<!doctype html>")],
+    ["mobile viewport and touch controls", html.includes("user-scalable=no") && html.includes('id="stick"')],
+    ["Three.js import map", html.includes('type="importmap"') && html.includes('"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"')],
+    ["procedural cathedral environment", html.includes("function makeWorld()") && html.includes("function statue(") && html.includes("function column(")],
+    ["procedural animated knight and cape", html.includes("function makeKnight()") && html.includes("cloak.geometry.attributes.position.needsUpdate=true")],
+    ["procedural animated water shader", html.includes("function makeWater()") && html.includes("uniform float time")],
+    ["third-person movement and combat", html.includes("function update(dt)") && html.includes("function attack()") && html.includes("function dodge()")],
+    ["mobile joystick pointer capture", html.includes("stick.setPointerCapture(e.pointerId)")],
+    ["scene readiness gate", html.includes("window.__ashenReady=true")],
+  ];
+  for (const [label, passed] of checks) {
+    if (passed) console.log("PASS Ashen Cathedral " + label);
+    else { console.error("FAIL Ashen Cathedral " + label); failed = true; }
+  }
+  const scripts = [];
+  let remainder = html;
+  while (remainder.includes("<script")) {
+    const start = remainder.indexOf("<script");
+    const openEnd = remainder.indexOf(">", start);
+    const closeStart = remainder.indexOf("</script>", openEnd);
+    if (openEnd < 0 || closeStart < 0) break;
+    const source = remainder.slice(openEnd + 1, closeStart).trim();
+    const tag = remainder.slice(start, openEnd);
+    if (source && !tag.includes('type="importmap"')) scripts.push(source);
+    remainder = remainder.slice(closeStart + 9);
+  }
+  if (!scripts.length) { console.error("FAIL Ashen Cathedral JavaScript module found"); failed = true; }
+  scripts.forEach((source, index) => {
+    const result = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: source, encoding: "utf8" });
+    if (result.status === 0) console.log("PASS Ashen Cathedral JavaScript syntax #" + (index + 1));
+    else { console.error("FAIL Ashen Cathedral JavaScript syntax #" + (index + 1)); console.error(result.stderr || result.stdout); failed = true; }
   });
 }
 
