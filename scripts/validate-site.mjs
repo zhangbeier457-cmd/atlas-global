@@ -232,7 +232,7 @@ if (existsSync("ashen-cathedral/index.html")) {
     ["Gothic rose window and buttresses", html.includes("Rose window") && html.includes("buttress")],
     ["enemy telegraph attacks and dodge invulnerability", html.includes("e.windup=.72") && html.includes("invulnerable=.46") && html.includes("完美闪避")],
     ["three-stage combo and directional hit detection", html.includes("combo=(comboWindow>0") && html.includes("facing.dot(delta.clone().normalize())")],
-    ["target health HUD and debug smoke-test hook", html.includes("id="targetbar"") && html.includes("window.__ashenDebug")],
+    ["target health HUD and debug smoke-test hook", html.includes('id="targetbar"') && html.includes("window.__ashenDebug")],
     ["third-person movement and combat", html.includes("function update(dt)") && html.includes("function attack()") && html.includes("function dodge()")],
     ["mobile joystick pointer capture", html.includes("stick.setPointerCapture(e.pointerId)")],
     ["scene readiness gate", html.includes("window.__ashenReady=true")],
