@@ -102,6 +102,7 @@ try {
   await tap("#weapon");
   current=await state();
   if(current.weapon!=="shotgun")throw new Error("Weapon switch did not select the shotgun");
+  await page.waitForTimeout(700); // let the previous weapon fire cooldown expire before testing the shotgun
   const shotgunBefore=current.shotgunAmmo;
   await page.locator("#fire").dispatchEvent("pointerdown",{pointerId:2,pointerType:"touch",clientX:340,clientY:740});
   await page.waitForTimeout(1000);
