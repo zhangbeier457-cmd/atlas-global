@@ -102,8 +102,10 @@ try {
   await tap("#weapon");
   current=await state();
   if(current.weapon!=="shotgun")throw new Error("Weapon switch did not select the shotgun");
+  // Reset combat state so roaming enemies cannot invalidate the isolated weapon-input check.
+  await page.evaluate(()=>window.__bmTest.setStats({hp:100,alive:true,shotgunAmmo:6}));
   await page.waitForTimeout(700); // let the previous weapon fire cooldown expire before testing the shotgun
-  const shotgunBefore=current.shotgunAmmo;
+  const shotgunBefore=(await state()).shotgunAmmo;
   await page.locator("#fire").dispatchEvent("pointerdown",{pointerId:2,pointerType:"touch",clientX:340,clientY:740});
   await page.waitForTimeout(1000);
   await page.locator("#fire").dispatchEvent("pointerup",{pointerId:2,pointerType:"touch",clientX:340,clientY:740});
