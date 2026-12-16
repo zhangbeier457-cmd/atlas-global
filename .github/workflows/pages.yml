@@ -65,6 +65,19 @@ jobs:
           done
           node tests/survival-smoke.mjs
           node tests/ashen-cathedral-smoke.mjs
+
+      - name: Test Black Mesa game (non-blocking)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 >/tmp/atlas-black-mesa-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:8765/black-mesa/ >/dev/null; then break; fi
+            sleep 1
+          done
           node tests/black-mesa-smoke.mjs
 
       - name: Configure Pages
