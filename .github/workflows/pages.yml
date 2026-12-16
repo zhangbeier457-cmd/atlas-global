@@ -64,8 +64,8 @@ jobs:
             sleep 1
           done
           node tests/survival-smoke.mjs
-          node tests/black-mesa-smoke.mjs
           node tests/ashen-cathedral-smoke.mjs
+          node tests/black-mesa-smoke.mjs
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
