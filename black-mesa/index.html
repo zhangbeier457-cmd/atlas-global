@@ -213,24 +213,42 @@ async function loadZombieModels(){
   const library=Object.fromEntries(sources.map((x,i)=>[x.key,loaded[i]]));
   let variantIndex=0;
   for(const e of enemies){
-   if(e.boss)continue;
-   const key=e.fast?'runner':['walker','soldier','rotten'][variantIndex%3];
-   variantIndex++;
+   const key=e.boss?'rotten':e.fast?'runner':['walker','soldier','rotten'][variantIndex%3];
+   if(!e.boss)variantIndex++;
    const source=library[key],model=cloneSkeleton(source.scene);
    model.updateMatrixWorld(true);
    const bounds=new THREE.Box3().setFromObject(model),height=Math.max(.1,bounds.max.y-bounds.min.y);
-   const targetHeight=e.fast?1.72:1.78;
+   const targetHeight=e.boss?2.92:e.fast?1.72:1.78;
    const scale=targetHeight/height;
    model.scale.setScalar(scale);
    model.position.y=-bounds.min.y*scale;
+   let meshCount=0;
    model.traverse(o=>{
     if(o.isMesh){
-     o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
-     if(o.material){o.material=o.material.clone();if(o.material.roughness!==undefined)o.material.roughness=Math.max(.58,o.material.roughness);}
+     meshCount++;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+     if(o.material){
+      o.material=o.material.clone();
+      if(o.material.roughness!==undefined)o.material.roughness=Math.max(e.boss?.72:.58,o.material.roughness);
+      if(e.boss&&o.material.color)o.material.color.lerp(new THREE.Color(0x65734d),.18);
+      if(e.boss&&o.material.emissive){o.material.emissive.set(0x071b06);o.material.emissiveIntensity=.22}
+     }
     }
    });
+   if(e.boss){
+    // Distinct armored mutation core layered onto the rigged, fully animated boss.
+    const plateMat=new THREE.MeshStandardMaterial({color:0x303b3c,metalness:.72,roughness:.38});
+    const coreMat=new THREE.MeshStandardMaterial({color:0x9bea6c,emissive:0x3bba25,emissiveIntensity:2.2,roughness:.22});
+    const plate=new THREE.Mesh(new THREE.BoxGeometry(.92,.58,.22),plateMat);plate.position.set(0,1.92,.18);plate.castShadow=true;model.add(plate);
+    for(const side of [-1,1]){
+     const pad=new THREE.Mesh(new THREE.SphereGeometry(.34,14,10),plateMat);pad.position.set(side*.63,2.13,0);pad.scale.set(1,.72,.9);pad.castShadow=true;model.add(pad);
+     const spike=new THREE.Mesh(new THREE.ConeGeometry(.13,.48,8),plateMat);spike.position.set(side*.7,2.48,-.04);spike.rotation.z=-side*.34;spike.castShadow=true;model.add(spike);
+    }
+    const core=new THREE.Mesh(new THREE.SphereGeometry(.22,18,14),coreMat);core.position.set(0,1.98,.34);model.add(core);
+    meshCount+=5;
+    e.g.scale.setScalar(1);
+   }
    for(const child of [...e.g.children])e.g.remove(child);
-   e.g.add(model);e.limbs=[];e.model=model;e.modelType=key;e.detailCount=0;
+   e.g.add(model);e.limbs=[];e.model=model;e.modelType=e.boss?'boss-rotten':key;e.detailCount=meshCount;
    e.mixer=new THREE.AnimationMixer(model);e.actions={};
    for(const clip of source.animations)e.actions[clip.name]=e.mixer.clipAction(clip);
    e.currentAction=null;e.currentActionName='';e.actionLock=0;e.deadTimer=0;
