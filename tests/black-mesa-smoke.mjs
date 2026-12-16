@@ -11,7 +11,7 @@ try {
   await page.waitForFunction(()=>{const s=window.__bmTest?.getState();return s?.modelsLoaded===true&&s?.environmentModelsLoaded===true||!!s?.assetError||!!s?.environmentAssetError},null,{timeout:20000});
   const modelState=await page.evaluate(()=>window.__bmTest.getState());
   if(!modelState.modelsLoaded||!modelState.environmentModelsLoaded)throw new Error("3D asset loading failed: "+JSON.stringify({modelState,errors,consoleLogs,failedRequests}));
-  if(modelState.modelCount<6||new Set(modelState.modelTypes).size<4||modelState.modelAnimations.some(n=>n<6))throw new Error("3D character models or animation clips did not load: "+JSON.stringify(modelState));
+  if(modelState.modelCount<7||new Set(modelState.modelTypes).size<5||!modelState.modelTypes.includes("boss-rotten")||modelState.modelAnimations.some(n=>n<6))throw new Error("Rigged enemy variants, boss model or animation clips did not load: "+JSON.stringify(modelState));
    if(modelState.modelDetails.length!==modelState.modelCount)throw new Error("Character detail diagnostics are incomplete: "+JSON.stringify(modelState.modelDetails));
   const canvas=page.locator("#view canvas");
   const size=await canvas.evaluate(n=>({w:n.width,h:n.height}));
